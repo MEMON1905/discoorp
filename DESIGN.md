@@ -1,43 +1,43 @@
 ---
 name: Discoorp
-description: "Community Commons — a restrained dark community directory"
+description: "Late-night Clubhouse — a warm, tactile dark community directory"
 colors:
-  background: "#0f1118"
-  foreground: "#f3f4fa"
-  primary: "#595de0"
-  primary-hover: "#4f53cf"
-  link: "#b5b7ff"
-  on-primary: "#ffffff"
-  secondary: "#26283f"
-  muted: "#20232e"
-  muted-foreground: "#9ca3b6"
-  border: "#2b2f3d"
-  card: "#181b25"
-  success: "#7ddab0"
-  success-bg: "#18332c"
-  danger: "#ff9e9e"
-  destructive-fill: "#942f3a"
-  destructive-border: "#b04a55"
-  text-subtle: "#b2b6c7"
-  field-border: "#3c4255"
-  chip-border: "#41476d"
-  rating: "#e8ba68"
+  background: "#14130f"
+  foreground: "#f2eee4"
+  primary: "#ff6b3d"
+  primary-hover: "#ff835a"
+  link: "#ffa37f"
+  on-primary: "#1a0d06"
+  secondary: "#2e2119"
+  muted: "#25231e"
+  muted-foreground: "#9a9384"
+  border: "#2f2c26"
+  card: "#1c1b17"
+  success: "#8fd9a8"
+  success-bg: "#1a2e22"
+  danger: "#ff8b7a"
+  destructive-fill: "#8c2a22"
+  destructive-border: "#b4483a"
+  text-subtle: "#c4bdae"
+  field-border: "#3d3a32"
+  chip-border: "#5a3a2a"
+  rating: "#f2c14e"
 typography:
   display:
-    fontFamily: "Public Sans, sans-serif"
-    fontSize: "38px"
+    fontFamily: "Schibsted Grotesk, Public Sans, sans-serif"
+    fontSize: "48px"
     fontWeight: 650
     lineHeight: 1.3
     letterSpacing: "-0.03em"
   headline:
-    fontFamily: "Public Sans, sans-serif"
-    fontSize: "34px"
+    fontFamily: "Schibsted Grotesk, Public Sans, sans-serif"
+    fontSize: "36px"
     fontWeight: 650
     lineHeight: 1.3
     letterSpacing: "-0.03em"
   title:
-    fontFamily: "Public Sans, sans-serif"
-    fontSize: "24px"
+    fontFamily: "Schibsted Grotesk, Public Sans, sans-serif"
+    fontSize: "25px"
     fontWeight: 650
     lineHeight: 1.3
     letterSpacing: "-0.02em"
@@ -52,8 +52,8 @@ typography:
     fontWeight: 600
     lineHeight: 1.6
   metadata:
-    fontFamily: "Public Sans, sans-serif"
-    fontSize: "12px"
+    fontFamily: "JetBrains Mono, monospace"
+    fontSize: "11px"
     fontWeight: 400
     lineHeight: 1.6
 rounded:
@@ -124,6 +124,13 @@ components:
 ---
 
 # Design System: Discoorp
+
+> **2026-12 refresh — "Late-night Clubhouse".** The layout, routes and components are unchanged; only the visual language moved. The frontmatter holds the current tokens. Where older prose below says indigo/lavender, read signal orange (`primary`) and peach (`link`); where it says one typeface, read the three-family system:
+>
+> - **Ground:** warm ink (`#14130f`) with a faint 24px dot grid, warm slate cards, paper-cream text. No glass, no gradients.
+> - **Accent:** one signal orange for primary actions, the active-nav underline and the hand-drawn scribble under the discovery heading. Primary buttons carry dark text and a 2px "ledge" that presses down on click. Selected interest pills are cream, not accent.
+> - **Type:** Schibsted Grotesk for headings and the wordmark, Public Sans for reading text, JetBrains Mono for tags, counts, metadata and `kbd`/`code`.
+> - **Depth:** content stays flat; hovered cards, menus, selects and dialogs use a hard offset shadow (`#0b0a08`) instead of soft blur. Dashed rules mark section breaks, sample notices and empty states.
 
 ## Overview
 

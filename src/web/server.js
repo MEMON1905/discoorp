@@ -12,6 +12,17 @@ const BANNED_TAGS = new Set([
   'scam', 'scammer', 'hack', 'hacking', 'ddos', 'raid', 'nuke', 'nitro-free',
 ]);
 
+
+// Member-count and activity filters for the directory.
+function refineServers(servers, query) {
+  const size = (query.size || 'all').toString();
+  const activity = (query.active || 'all').toString();
+  const now = Date.now();
+  const sizeOk = s => size === 'small' ? (s.memberCount || 0) < 500 : size === 'medium' ? (s.memberCount || 0) >= 500 && (s.memberCount || 0) <= 2000 : size === 'large' ? (s.memberCount || 0) > 2000 : true;
+  const activeOk = s => activity === 'day' ? now - (s.lastBumpedAt || 0) < 864e5 : activity === 'week' ? now - (s.lastBumpedAt || 0) < 7 * 864e5 : true;
+  return { servers: servers.filter(s => sizeOk(s) && activeOk(s)), size, activity };
+}
+
 function sanitizeTags(rawTags) {
   return String(rawTags || '')
     .split(',')
@@ -66,11 +77,35 @@ function startWebServer() {
   app.use('/sample-logos', express.static(path.join(__dirname, '..', '..', 'public', 'sample-logos')));
   app.use('/assets', express.static(path.join(__dirname, '..', '..', 'dist', 'client', 'assets'), { maxAge: '1y', immutable: true }));
 
+  // Interface language: ?hl= sets a cookie; otherwise the cookie, then the browser's preference.
+  app.use((req, res, next) => {
+    const requested = (req.query.hl || '').toString();
+    if (requested === 'tr' || requested === 'en') {
+      res.cookie('discoorp_hl', requested, { maxAge: 365 * 24 * 60 * 60 * 1000, sameSite: 'lax', httpOnly: true });
+      res.locals.locale = requested;
+    } else if (req.cookies?.discoorp_hl === 'tr' || req.cookies?.discoorp_hl === 'en') {
+      res.locals.locale = req.cookies.discoorp_hl;
+    } else {
+      res.locals.locale = /^tr\b/i.test(req.get('accept-language') || '') ? 'tr' : 'en';
+    }
+    next();
+  });
+
+  // Canonical address for link previews and search engines.
+  app.use((req, res, next) => { res.locals.canonical = `${siteUrl}${req.path}`; next(); });
+
   // Attach logged-in user from session cookie
   app.use((req, res, next) => {
     const sid = req.signedCookies?.discoorp_sid;
     req.user = store.getSession(sid);
     next();
+  });
+
+  // Search engines: robots.txt and a sitemap of public pages.
+  app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /dashboard\nDisallow: /auth/\nSitemap: ${siteUrl}/sitemap.xml\n`));
+  app.get('/sitemap.xml', (req, res) => {
+    const urls = ['/', '/?giveaways=1', ...store.listServers({ sort: 'bumped' }).filter(s => !s.id.startsWith('demo-')).map(s => `/server/${encodeURIComponent(s.id)}`)];
+    res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${siteUrl}${u.replace(/&/g, '&amp;')}</loc></url>`).join('')}</urlset>`);
   });
 
   // Homepage
@@ -81,7 +116,7 @@ function startWebServer() {
     const category = (req.query.category || 'all').toString().trim();
     const giveawaysOnly = req.query.giveaways === '1';
 
-    const servers = store.listServers({ search: query, category, language, sort, giveawaysOnly });
+    const { servers, size, activity } = refineServers(store.listServers({ search: query, category, language, sort, giveawaysOnly }), req.query);
     const popularTags = store.getPopularTags(30);
     const stats = store.getPlatformStats();
 
@@ -95,10 +130,12 @@ function startWebServer() {
       language,
       sort,
       giveawaysOnly,
+      size,
+      activity,
     } };
 
     res.send(
-      renderApp({
+      renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
         title: giveawaysOnly
           ? 'Live Giveaways — DISCOORP'
           : 'DISCOORP — Most Active Discord Servers',
@@ -118,7 +155,7 @@ function startWebServer() {
     const category = (req.query.category || 'all').toString().trim();
     const giveawaysOnly = req.query.giveaways === '1';
 
-    const servers = store.listServers({ search: query, tag: activeTag, category, language, sort, giveawaysOnly });
+    const { servers, size, activity } = refineServers(store.listServers({ search: query, tag: activeTag, category, language, sort, giveawaysOnly }), req.query);
     const popularTags = store.getPopularTags(30);
     const stats = store.getPlatformStats();
 
@@ -132,10 +169,12 @@ function startWebServer() {
       language,
       sort,
       giveawaysOnly,
+      size,
+      activity,
     } };
 
     res.send(
-      renderApp({
+      renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
         title: `Best #${activeTag} Discord Servers — DISCOORP`,
         description: `Discover and join the most active #${activeTag} Discord servers on Discoorp.`,
         user: req.user,
@@ -150,7 +189,7 @@ function startWebServer() {
     const server = store.getServer(req.params.id);
     if (!server) {
       res.status(404).send(
-        renderApp({
+        renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
           title: 'Server Not Found — DISCOORP',
           user: req.user,
           botInviteUrl: getBotInviteUrl(),
@@ -161,9 +200,10 @@ function startWebServer() {
     }
 
     res.send(
-      renderApp({
+      renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
         title: `${server.name} — DISCOORP`,
         description: server.shortDescription || server.description,
+        image: /^https?:/.test(server.iconUrl || '') ? server.iconUrl : '/og-image.png',
         user: req.user,
         botInviteUrl: getBotInviteUrl(),
         view: { page: 'server', props: { server, message: (req.query.msg || '').toString() } },
@@ -260,7 +300,7 @@ function startWebServer() {
     const viewMode = (req.query.view || 'listed').toString();
 
     res.send(
-      renderApp({
+      renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
         title: viewMode === 'add' ? 'Add New Server — DISCOORP' : 'My Servers — DISCOORP',
         user: req.user,
         botInviteUrl: getBotInviteUrl(),
@@ -384,7 +424,7 @@ function startWebServer() {
     const botInGuild = Boolean(bot && bot.guilds.cache.has(server.id));
 
     res.send(
-      renderApp({
+      renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
         title: `${server.name} Published! — DISCOORP`,
         user: req.user,
         botInviteUrl: getBotInviteUrl(),

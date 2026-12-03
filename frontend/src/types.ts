@@ -5,6 +5,8 @@ export type Server = {
   onlineCount?: number; rating?: number; reviewCount?: number; reviews?: Review[];
   hasLiveGiveaway?: boolean; giveawayText?: string; bumpCount?: number; lastBumpedAt?: number;
   totalJoins?: number; dailyJoins?: Record<string, number>; featured?: boolean;
+  bannerUrl?: string | null; createdAt?: number;
+  verified?: boolean; monthlyVotes?: number; screenshots?: string[]; rules?: string[];
 };
 export type Guild = {
   id: string; name: string; iconUrl?: string | null; botInGuild: boolean; listed: Server | null;
@@ -15,6 +17,7 @@ export type HomeData = {
   servers: Server[]; popularTags: { tag: string; count: number }[];
   stats: { totalServers: number; totalMembers: number; totalJoins: number; liveGiveaways: number };
   query: string; activeTag: string; category: string; language: string; sort: string; giveawaysOnly: boolean;
+  size?: string; activity?: string;
 };
 export type DashboardData = {
   oauthConfigured: boolean; guilds: Guild[]; selectedGuild: Guild | null; viewMode: string; message: string;
@@ -25,7 +28,7 @@ export type View =
   | { page: 'dashboard'; props: DashboardData }
   | { page: 'published'; props: { server: Server; siteUrl: string; botInGuild: boolean; addBotUrl: string } }
   | { page: 'not-found'; props: Record<string, never> };
-export type AppData = { title: string; description?: string; user: User | null; botInviteUrl: string; now: number; view: View };
+export type AppData = { locale?: 'tr' | 'en'; title: string; description?: string; user: User | null; botInviteUrl: string; now: number; view: View };
 
 export const languages = ['English', 'Turkish', 'Global / Multi-Language', 'German', 'Spanish', 'French', 'Russian', 'Portuguese', 'Arabic', 'Italian', 'Polish', 'Dutch', 'Japanese', 'Korean', 'Chinese', 'Indonesian', 'Hindi', 'Other'];
 export const categories = ['J4J', 'Giveaways', 'Community', 'Gaming', 'Anime & Manga', 'Advertising', 'Social & Chat', 'Music', 'Roleplay', 'Technology & Coding', 'Crypto & Trading', 'Art & Design', 'Movies & TV', 'Education & Study', 'Memes & Fun', 'Minecraft', 'Roblox', 'Valorant & FPS', 'FiveM & GTA', 'Support & Bots', 'Other'];
