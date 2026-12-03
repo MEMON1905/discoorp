@@ -9,6 +9,8 @@ import { HomePage } from '@/pages/home';
 import { ServerPage } from '@/pages/server';
 import { DashboardPage } from '@/pages/dashboard';
 import { LeaderboardPage } from '@/pages/leaderboard';
+import { LegalPage } from '@/pages/legal';
+import { SUPPORT_SERVER_URL } from '@/lib/legal';
 import { ServerCard, EmptyState } from '@/components/server-card';
 import { CopyButton } from '@/components/copy-button';
 import type { AppData, View } from '@/types';
@@ -79,6 +81,7 @@ function Shell(data: AppData) {
     {view.page === 'dashboard' && <DashboardPage data={view.props} user={data.user} now={data.now} />}
     {view.page === 'published' && <PublishedPage view={view} now={data.now} ownerId={data.user?.id} />}
     {view.page === 'leaderboard' && <LeaderboardPage servers={view.props.servers} />}
+    {view.page === 'legal' && <LegalPage doc={view.props.doc} siteUrl={view.props.siteUrl} />}
     {view.page === 'not-found' && <div className="inner-page"><EmptyState title={t('This corner is a little quiet.')} detail={t('That server isn’t listed here. There are other communities waiting to meet you.')} /></div>}
-  </main><footer className="site-footer"><div className="footer-inner"><div><a href="/" className="footer-brand">discoorp<span>.</span></a><p>{t('A directory for communities')}<br />{t('worth finding.')}</p></div><nav aria-label={t('Footer navigation')}><a href="/">{t('Explore communities')}</a><a href="/?giveaways=1">{t('Find giveaways')}</a><a href={data.botInviteUrl} target="_blank" rel="noopener">{t('Add Discoorp bot')}</a></nav><div className="footer-small"><Globe2 size={16} /><p>{t('Independent. Community-first.')}<br />{t('Not affiliated with Discord.')}</p></div></div><div className="footer-bottom"><span>© {new Date(data.now).getUTCFullYear()} Discoorp</span><span>{t('Come as you are. Find where you fit.')}</span></div></footer></MotionConfig>;
+  </main><footer className="site-footer"><div className="footer-inner"><div><a href="/" className="footer-brand">discoorp<span>.</span></a><p>{t('A directory for communities')}<br />{t('worth finding.')}</p></div><nav aria-label={t('Footer navigation')}><a href="/">{t('Explore communities')}</a><a href="/?giveaways=1">{t('Find giveaways')}</a><a href={data.botInviteUrl} target="_blank" rel="noopener">{t('Add Discoorp bot')}</a><a href={SUPPORT_SERVER_URL} target="_blank" rel="noopener">{t('Support Server')}</a></nav><div className="footer-small"><Globe2 size={16} /><p>{t('Independent. Community-first.')}<br />{t('Not affiliated with Discord.')}</p></div></div><div className="footer-bottom"><span>© {new Date(data.now).getUTCFullYear()} Discoorp</span><nav className="footer-legal" aria-label={t('Legal')}><a href="/privacy">{t('Privacy Policy')}</a><a href="/terms">{t('Terms of Service')}</a></nav><span>{t('Come as you are. Find where you fit.')}</span></div></footer></MotionConfig>;
 }

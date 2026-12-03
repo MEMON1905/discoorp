@@ -146,4 +146,9 @@ export const tr: Record<string, string> = {
   'Leaderboard': 'Sıralama', 'Sample listings use illustrative vote counts.': 'Örnek ilanlardaki oy sayıları temsilidir.',
   'No votes yet this month.': 'Bu ay henüz oy yok.', 'Vote for the communities you like and they will show up here.': 'Sevdiğin topluluklara oy ver, burada görünsünler.',
   'Add the Discoorp bot to your server first. It creates your invite link and syncs your server’s name, icon and member count. Use': 'Önce Discoorp botunu sunucuna ekle. Davet linkini bot oluşturur, sunucunun adını, simgesini ve üye sayısını da eşitler. İlanını güncel tutmak için',
+  // Legal pages and footer
+  'Support Server': 'Destek Sunucusu', 'Legal': 'Yasal', 'Privacy Policy': 'Gizlilik Politikası', 'Terms of Service': 'Kullanım Şartları',
+  'Last updated: {date}': 'Son güncelleme: {date}', 'Contact': 'İletişim',
+  'Questions or data requests? Reach us in our support server.': 'Sorun veya veri talebin mi var? Destek sunucumuzdan bize ulaş.',
+  'Discoorp support server': 'Discoorp destek sunucusu',
 };
