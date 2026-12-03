@@ -414,3 +414,58 @@ input::placeholder,textarea::placeholder { color:var(--muted-foreground); opacit
 }
 
 [data-slot=button]:disabled { background:var(--muted); border-color:var(--field-border); color:var(--muted-foreground); box-shadow:none; opacity:1; }
+
+/* Hover motion: short, springy, always reversible. Disabled under reduced motion below. */
+:root { --spring:cubic-bezier(.34,1.56,.64,1); }
+.wordmark img { transition:transform .45s var(--spring); }
+.wordmark:hover img { transform:rotate(-14deg) scale(1.08); }
+.wordmark-dot { display:inline-block; transition:transform .35s var(--spring); }
+.wordmark:hover .wordmark-dot { animation:dot-hop .6s var(--spring); }
+@keyframes dot-hop { 0%,100% { transform:translateY(0); } 40% { transform:translateY(-7px); } 70% { transform:translateY(1px); } }
+
+.active-surface > a { transition:color .2s; }
+.active-surface > a::after { content:""; position:absolute; left:15px; right:15px; bottom:2px; height:3px; border-radius:3px; background:var(--field-border); transform:scaleX(0); transform-origin:center; transition:transform .3s var(--spring),background .2s; }
+.active-surface > a:hover::after { transform:scaleX(1); background:#6a6457; }
+.active-surface > a[aria-current=page]::after { display:none; }
+.active-surface-label { display:inline-block; transition:transform .25s var(--spring); }
+.active-surface > a:hover .active-surface-label { transform:translateY(-2px); }
+
+[data-slot=button]:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 4px 0 var(--primary-edge); }
+[data-slot=button][data-variant=outline]:hover:not(:disabled) { box-shadow:0 4px 0 #0b0a08; }
+[data-slot=button][data-variant=destructive]:hover:not(:disabled) { box-shadow:0 4px 0 #4f160f; }
+[data-slot=button][data-variant=ghost]:hover,[data-slot=button][data-variant=link]:hover { transform:none; box-shadow:none; }
+[data-slot=button]:active:not(:disabled) { transform:translateY(2px); box-shadow:0 0 0 transparent; transition-duration:.06s; }
+[data-slot=button] svg { transition:transform .3s var(--spring); }
+[data-slot=button]:not([data-variant=ghost]):hover svg.lucide-plus { transform:rotate(90deg); }
+[data-slot=button]:not([data-variant=ghost]):hover svg:not(.lucide-plus) { transform:translateX(2px) rotate(-6deg); }
+
+.header-search svg { transition:transform .3s var(--spring); }
+.header-search:hover svg { transform:scale(1.15) rotate(-8deg); }
+.header-search kbd { transition:transform .15s,border-bottom-width .15s; }
+.header-search:hover kbd { transform:translateY(1px); border-bottom-width:1px; }
+.account-menu > summary { transition:transform .3s var(--spring),box-shadow .2s; }
+.account-menu > summary:hover { transform:scale(1.08); box-shadow:0 0 0 3px var(--background),0 0 0 4px var(--primary); }
+
+.interest-chip { transition:background .16s,color .16s,border-color .16s,transform .25s var(--spring),box-shadow .2s; }
+.interest-chip:hover { transform:translateY(-2px); box-shadow:0 3px 0 #0b0a08; }
+.interest-chip:active { transform:translateY(0); box-shadow:none; }
+.interest-more svg { transition:transform .3s var(--spring); }
+.interest-more:hover svg { transform:translateY(2px); }
+.interest-more[aria-expanded=true] svg { transform:rotate(180deg); }
+.server-tags a,.interest-tag,.filter-chip { transition:color .15s,background .15s,border-color .15s,transform .2s var(--spring); }
+.server-tags a:hover,.interest-tag:hover { transform:translateY(-1px); }
+.server-avatar { transition:transform .35s var(--spring); }
+.server-card:hover .server-avatar { transform:rotate(-5deg) scale(1.05); }
+[data-slot=select-trigger],.mobile-filter-toggle { transition:border-color .15s,background .15s,transform .2s var(--spring); }
+[data-slot=select-trigger]:hover,.mobile-filter-toggle:hover { border-color:#6a6457; background:var(--muted); }
+
+.footer-inner nav a,.directory-help a,.back-link,.review-login a { background:linear-gradient(currentColor,currentColor) left bottom/0 1px no-repeat; text-decoration:none!important; padding-bottom:2px; transition:background-size .3s ease,color .15s; }
+.footer-inner nav a:hover,.directory-help a:hover,.back-link:hover,.review-login a:hover { background-size:100% 1px; }
+.directory-help a { background-size:100% 1px; }
+.directory-help a:hover { color:var(--foreground); }
+.back-link::before { content:"←"; display:inline-block; margin-right:6px; transition:transform .25s var(--spring); }
+.back-link:hover::before { transform:translateX(-4px); }
+
+@media(prefers-reduced-motion:reduce) {
+  .wordmark:hover img,.wordmark:hover .wordmark-dot,.active-surface > a:hover .active-surface-label,[data-slot=button]:hover:not(:disabled),[data-slot=button] svg,.header-search:hover svg,.account-menu > summary:hover,.interest-chip:hover,.server-tags a:hover,.interest-tag:hover,.server-card:hover .server-avatar,.back-link:hover::before { transform:none!important; animation:none!important; }
+}
