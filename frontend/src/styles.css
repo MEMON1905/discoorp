@@ -711,3 +711,6 @@ input::placeholder,textarea::placeholder { color:var(--muted-foreground); opacit
   .hero-actions > [data-slot=button]:last-child { display:none; }
 }
 @media(prefers-reduced-motion:reduce) { .fav-button.is-on svg,.mock-shot:hover,.category-tile:hover,.podium-step > a:hover { animation:none; transform:none; } }
+
+/* Sample listings keep a full-strength join button so the layout reads like a live page */
+.join-sample { cursor: not-allowed; }
