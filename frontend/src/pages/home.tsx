@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Search, X, ChevronDown, SlidersHorizontal, TrendingUp, Info, Trophy, Heart, History, ArrowRight } from 'lucide-react';
+import { Search, X, ChevronDown, SlidersHorizontal, TrendingUp, Info, Trophy, Heart, History } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ServerCard, EmptyState, ServerAvatar, OnlineCount } from '@/components/server-card';
 import { useI18n } from '@/lib/i18n';
 import { recentlyPushed, risingServers, weeklyClicks, monthlyLeaders, leaderRank } from '@/lib/community';
-import { categoryLook, CategoryIcon, featuredCategories } from '@/lib/categories';
+import { categoryLook, CategoryIcon } from '@/lib/categories';
 import { categories, languages, isSampleServer, type HomeData, type Server } from '@/types';
 import { directoryUrl, type BrowseState } from '@/lib/discovery';
 
@@ -54,18 +54,6 @@ function LeaderboardSection({ servers }: { servers: Server[] }) {
       <span className="podium-base" aria-hidden="true">{rank}</span>
     </li>; })}</ol>
     <p className="podium-note">{t('Votes reset on the first day of each month. Winners keep a special frame for the month.')}</p>
-  </section>;
-}
-
-function CategoryTiles({ data }: { data: HomeData }) {
-  const { t, label } = useI18n();
-  const counts = new Map<string, number>();
-  for (const server of data.servers) counts.set(server.category || 'Community', (counts.get(server.category || 'Community') || 0) + 1);
-  return <section className="category-section" aria-labelledby="category-title">
-    <div className="rising-heading"><h2 id="category-title">{t('Browse by category')}</h2></div>
-    <div className="category-grid">{featuredCategories.map(category => <a key={category} className="category-tile" style={{ '--cat': categoryLook(category).color } as Record<string, string>} href={directoryUrl({}, { category })}>
-      <span className="category-icon"><CategoryIcon category={category} size={22} /></span><strong>{label(category)}</strong><small>{t('{n} servers', { n: counts.get(category) || 0 })}</small><ArrowRight size={16} className="category-arrow" />
-    </a>)}</div>
   </section>;
 }
 
@@ -152,7 +140,6 @@ export function HomePage({ data, now }: { data: HomeData; now: number }) {
     <PersonalRows />
     {!filtered && <RisingSection servers={data.servers} now={now} />}
     {!filtered && <LeaderboardSection servers={data.servers} />}
-    {!filtered && <CategoryTiles data={data} />}
     {data.category !== 'all' && <CategoryHeader data={data} />}
 
     <section id="directory" className="directory-section" aria-labelledby="directory-title">
