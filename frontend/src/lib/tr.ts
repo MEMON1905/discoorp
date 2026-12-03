@@ -141,4 +141,5 @@ export const tr: Record<string, string> = {
   'Vote once a day to help this server climb the monthly ranking.': 'Bu sunucunun aylık sıralamada yükselmesi için günde bir kez oy verebilirsin.',
   'Leaderboard': 'Sıralama', 'Sample listings use illustrative vote counts.': 'Örnek ilanlardaki oy sayıları temsilidir.',
   'No votes yet this month.': 'Bu ay henüz oy yok.', 'Vote for the communities you like and they will show up here.': 'Sevdiğin topluluklara oy ver, burada görünsünler.',
+  'Add the Discoorp bot to your server first. It creates your invite link and syncs your server’s name, icon and member count. Use': 'Önce Discoorp botunu sunucuna ekle. Davet linkini bot oluşturur, sunucunun adını, simgesini ve üye sayısını da eşitler. İlanını güncel tutmak için',
 };

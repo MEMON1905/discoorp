@@ -365,7 +365,6 @@ function startWebServer() {
     const language = (req.body.language || 'English').toString().trim();
     const tags = sanitizeTags(req.body.tags);
     const giveawayText = (req.body.giveawayText || '').toString().trim().slice(0, 40);
-    let inviteUrl = (req.body.inviteUrl || '').toString().trim();
 
     if (tags.length === 0) {
       res.redirect(`/dashboard?guild=${encodeURIComponent(id)}&msg=Please+add+at+least+1+valid+tag+(2-20+letters/numbers).`);
@@ -390,12 +389,12 @@ function startWebServer() {
       if (fetchedMeta) liveMeta = { ...liveMeta, ...fetchedMeta };
     }
 
-    if (!inviteUrl && liveMeta.inviteUrl) {
-      inviteUrl = liveMeta.inviteUrl;
-    }
+    // The bot always creates the invite; owners no longer paste their own link.
+    const previous = store.getServer(id);
+    const inviteUrl = liveMeta.inviteUrl || (previous && isSafeDiscordInvite(previous.inviteUrl) ? previous.inviteUrl : null);
 
     if (!inviteUrl || !isSafeDiscordInvite(inviteUrl)) {
-      res.redirect(`/dashboard?guild=${encodeURIComponent(id)}&msg=Please+add+the+Discoorp+Bot+or+enter+a+valid+Discord+invite+link.`);
+      res.redirect(`/dashboard?guild=${encodeURIComponent(id)}&msg=The+Discoorp+Bot+could+not+create+an+invite.+Give+it+the+Create+Invite+permission+and+try+again.`);
       return;
     }
 
