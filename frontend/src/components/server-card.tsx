@@ -52,6 +52,7 @@ export function ServerCard({ server, now, preview = false, headingLevel = 3, bro
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const look = categoryLook(server.category);
   return <article className={rank ? `server-card is-leader rank-${rank}` : 'server-card'} data-server-id={server.id} style={{ '--cat': look.color } as Record<string, string>}>
+    {!preview && <a className="server-card-overlay" href={url} tabIndex={-1} aria-hidden="true" />}
     <ServerBanner server={server} />
     {sample && <span className="sample-badge" title={t('Illustrative listing and statistics')}>{t('Sample community')}</span>}
     {!preview && <FavoriteButton server={server} />}
@@ -62,7 +63,7 @@ export function ServerCard({ server, now, preview = false, headingLevel = 3, bro
     <ServerBadges server={server} now={now} />
     {server.hasLiveGiveaway && <span className="giveaway-label"><Gift size={14} /> {sample ? t('Sample giveaway:') + ' ' : ''}{server.giveawayText || t('Giveaway listed')}</span>}
     <p className="server-card-description">{server.description || t('This community hasn’t added a description yet.')}</p>
-    <div className="server-tags">{server.tags.slice(0, 5).map(tag => preview ? <span key={tag}>#{tag}</span> : <a key={tag} href={directoryUrl(browse, { activeTag: tag })}>#{tag}</a>)}</div>
+    <div className="server-tags">{(server.tags || []).slice(0, 5).map(tag => preview ? <span key={tag}>#{tag}</span> : <a key={tag} href={directoryUrl(browse, { activeTag: tag })}>#{tag}</a>)}</div>
     <div className="server-card-meta"><span><Users size={14} /> {t('{n} members', { n: num(server.memberCount) })}</span>
       <OnlineCount server={server} />
       {!!server.reviewCount && <span className="rating"><Star size={13} fill="currentColor" /> {server.rating} <span>({server.reviewCount})</span></span>}

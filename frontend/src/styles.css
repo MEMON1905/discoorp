@@ -160,6 +160,9 @@ input::placeholder,textarea::placeholder { color:var(--muted-foreground); opacit
 .server-tags { display:flex; flex-wrap:wrap; align-content:flex-start; gap:5px; margin-top:14px; flex:1; font-family:var(--font-mono); font-size:11px; color:var(--text-subtle); }
 .server-tags > * { display:inline-flex; align-items:center; min-height:26px; border-radius:5px; padding:3px 7px; background:var(--muted); overflow-wrap:anywhere; }
 .server-tags a:hover { color:var(--link); background:var(--secondary); }
+/* The whole card opens the server page; tags, buttons and the favorite toggle stay clickable on top. */
+.server-card-overlay { position:absolute; inset:0; z-index:1; border-radius:inherit; }
+.server-card-heading a,.server-tags a,.server-card-bottom :is(a,button) { position:relative; z-index:2; }
 .server-card-meta { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:7px 14px; padding-top:16px; margin-top:16px; border-top:1px dashed var(--border); font-family:var(--font-mono); font-size:11px; color:var(--muted-foreground); font-variant-numeric:tabular-nums; }
 .server-card-meta > span,.rating { display:inline-flex; align-items:center; gap:5px; }
 .rating { color:#f2c14e; }

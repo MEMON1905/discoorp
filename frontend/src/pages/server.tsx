@@ -64,7 +64,7 @@ export function ServerPage({ server, message, user, now }: { server: Server; mes
     </section>
     <div className="mobile-join-bar"><ServerAvatar server={server} /><span><strong>{server.name}</strong><OnlineCount server={server} /></span>{joinButton}</div>
     <div className="profile-layout"><div>
-      <section className="content-section"><h2>{t('A little about us.')}</h2><p className="long-description">{server.description || t('This community hasn’t added a description yet.')}</p><div className="interest-list">{server.tags.map(tag => <a className="interest-tag" href={`/tag/${encodeURIComponent(tag)}`} key={tag}>#{tag}</a>)}</div></section>
+      <section className="content-section"><h2>{t('A little about us.')}</h2><p className="long-description">{server.description || t('This community hasn’t added a description yet.')}</p><div className="interest-list">{(server.tags || []).map(tag => <a className="interest-tag" href={`/tag/${encodeURIComponent(tag)}`} key={tag}>#{tag}</a>)}</div></section>
       <Gallery server={server} />
       <RulesSummary server={server} />
       <section className="content-section reviews-section"><div className="review-heading"><div><h2>{t('The word around here.')}</h2></div></div>
