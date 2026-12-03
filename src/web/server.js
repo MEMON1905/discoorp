@@ -104,7 +104,7 @@ function startWebServer() {
   // Search engines: robots.txt and a sitemap of public pages.
   app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /dashboard\nDisallow: /auth/\nSitemap: ${siteUrl}/sitemap.xml\n`));
   app.get('/sitemap.xml', (req, res) => {
-    const urls = ['/', '/?giveaways=1', ...store.listServers({ sort: 'bumped' }).filter(s => !s.id.startsWith('demo-')).map(s => `/server/${encodeURIComponent(s.id)}`)];
+    const urls = ['/', '/?giveaways=1', '/leaderboard', ...store.listServers({ sort: 'bumped' }).filter(s => !s.id.startsWith('demo-')).map(s => `/server/${encodeURIComponent(s.id)}`)];
     res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${siteUrl}${u.replace(/&/g, '&amp;')}</loc></url>`).join('')}</urlset>`);
   });
 
@@ -144,6 +144,17 @@ function startWebServer() {
         view,
       })
     );
+  });
+
+  // Monthly vote leaderboard
+  app.get('/leaderboard', (req, res) => {
+    const servers = store.listServers({ sort: 'bumped' });
+    res.send(renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
+      title: 'Leaderboard — DISCOORP',
+      user: req.user,
+      botInviteUrl: getBotInviteUrl(),
+      view: { page: 'leaderboard', props: { servers } },
+    }));
   });
 
   // SEO Tag Pages (/tag/j4j, /tag/giveaways, etc.)

@@ -139,4 +139,6 @@ export const tr: Record<string, string> = {
   'Vote': 'Oy ver', '{n} reviews': '{n} yorum', '{n} votes this month': 'Bu ay {n} oy',
   'Sample figure. Voting is off for sample listings.': 'Örnek rakam. Örnek ilanlarda oylama kapalı.',
   'Vote once a day to help this server climb the monthly ranking.': 'Bu sunucunun aylık sıralamada yükselmesi için günde bir kez oy verebilirsin.',
+  'Leaderboard': 'Sıralama', 'Sample listings use illustrative vote counts.': 'Örnek ilanlardaki oy sayıları temsilidir.',
+  'No votes yet this month.': 'Bu ay henüz oy yok.', 'Vote for the communities you like and they will show up here.': 'Sevdiğin topluluklara oy ver, burada görünsünler.',
 };

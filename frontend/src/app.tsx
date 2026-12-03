@@ -8,6 +8,7 @@ import { ActiveSurface } from '@/components/motion/active-surface';
 import { HomePage } from '@/pages/home';
 import { ServerPage } from '@/pages/server';
 import { DashboardPage } from '@/pages/dashboard';
+import { LeaderboardPage } from '@/pages/leaderboard';
 import { ServerCard, EmptyState } from '@/components/server-card';
 import { CopyButton } from '@/components/copy-button';
 import type { AppData, View } from '@/types';
@@ -37,8 +38,8 @@ function Header({ data }: { data: AppData }) {
     window.addEventListener('keydown', keydown);
     return () => window.removeEventListener('keydown', keydown);
   }, []);
-  const active = data.view.page === 'dashboard' || data.view.page === 'published' ? 'dashboard' : data.view.page === 'home' && data.view.props.giveawaysOnly ? 'giveaways' : 'discover';
-  const links = [{ id: 'discover', href: '/', label: t('Discover') }, { id: 'giveaways', href: '/?giveaways=1', label: t('Giveaways') }, { id: 'dashboard', href: '/dashboard', label: t('My servers') }];
+  const active = data.view.page === 'dashboard' || data.view.page === 'published' ? 'dashboard' : data.view.page === 'leaderboard' ? 'leaderboard' : data.view.page === 'home' && data.view.props.giveawaysOnly ? 'giveaways' : 'discover';
+  const links = [{ id: 'discover', href: '/', label: t('Discover') }, { id: 'giveaways', href: '/?giveaways=1', label: t('Giveaways') }, { id: 'leaderboard', href: '/leaderboard', label: t('Leaderboard') }, { id: 'dashboard', href: '/dashboard', label: t('My servers') }];
   return <header className="site-header"><div className="header-inner"><a href="/" className="wordmark" aria-label={t('Discoorp home')}><img src="/logo.png" alt="" width="36" height="36" /><span>discoorp<span className="wordmark-dot">.</span></span></a>
     <nav className="primary-nav" aria-label={t('Main navigation')}><ActiveSurface items={links} active={active} /></nav>
     <div className="header-actions"><ThemeToggle /><LanguageSwitch /><Dialog open={searchOpen} onOpenChange={setSearchOpen}><DialogTrigger asChild><Button className="header-search" variant="ghost" aria-label={t('Search communities')}><Search size={18} /><kbd>/</kbd></Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>{t('Find your kind of people.')}</DialogTitle><DialogDescription>{t('Search by server name, a shared interest, or a few words.')}</DialogDescription></DialogHeader><form action={`${browse?.activeTag ? `/tag/${encodeURIComponent(browse.activeTag)}` : '/'}#directory`} method="GET" className="dialog-search"><Input name="q" defaultValue={browse?.query} aria-label={t('Search directory')} placeholder={t('Gaming, music, study groups…')} autoFocus required />
@@ -77,6 +78,7 @@ function Shell(data: AppData) {
     {view.page === 'server' && <ServerPage {...view.props} user={data.user} now={data.now} />}
     {view.page === 'dashboard' && <DashboardPage data={view.props} user={data.user} now={data.now} />}
     {view.page === 'published' && <PublishedPage view={view} now={data.now} ownerId={data.user?.id} />}
+    {view.page === 'leaderboard' && <LeaderboardPage servers={view.props.servers} />}
     {view.page === 'not-found' && <div className="inner-page"><EmptyState title={t('This corner is a little quiet.')} detail={t('That server isn’t listed here. There are other communities waiting to meet you.')} /></div>}
   </main><footer className="site-footer"><div className="footer-inner"><div><a href="/" className="footer-brand">discoorp<span>.</span></a><p>{t('A directory for communities')}<br />{t('worth finding.')}</p></div><nav aria-label={t('Footer navigation')}><a href="/">{t('Explore communities')}</a><a href="/?giveaways=1">{t('Find giveaways')}</a><a href={data.botInviteUrl} target="_blank" rel="noopener">{t('Add Discoorp bot')}</a></nav><div className="footer-small"><Globe2 size={16} /><p>{t('Independent. Community-first.')}<br />{t('Not affiliated with Discord.')}</p></div></div><div className="footer-bottom"><span>© {new Date(data.now).getUTCFullYear()} Discoorp</span><span>{t('Come as you are. Find where you fit.')}</span></div></footer></MotionConfig>;
 }

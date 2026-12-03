@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Search, X, ChevronDown, SlidersHorizontal, TrendingUp, Info, Trophy, Heart } from 'lucide-react';
+import { Search, X, ChevronDown, SlidersHorizontal, TrendingUp, Info, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ServerCard, EmptyState, ServerAvatar, OnlineCount } from '@/components/server-card';
 import { useI18n } from '@/lib/i18n';
-import { risingServers, weeklyClicks, monthlyLeaders, leaderRank } from '@/lib/community';
+import { risingServers, weeklyClicks, leaderRank } from '@/lib/community';
 import { categoryLook, CategoryIcon } from '@/lib/categories';
 import { categories, languages, isSampleServer, type HomeData, type Server } from '@/types';
 import { directoryUrl, type BrowseState } from '@/lib/discovery';
@@ -27,21 +27,6 @@ function PersonalRows() {
   // Filled in the browser from saved favorites and recently viewed servers; hidden until there is something to show.
   return <section className="personal-rows" data-personal hidden>
     <div className="personal-row" data-list="fav" hidden><h2><Heart size={16} />{t('Your favorites')}</h2><div className="personal-items" /></div>
-  </section>;
-}
-
-function LeaderboardSection({ servers }: { servers: Server[] }) {
-  const { t, num, label } = useI18n();
-  const leaders = monthlyLeaders(servers);
-  if (leaders.length < 3) return null;
-  const order = [leaders[1], leaders[0], leaders[2]];
-  return <section className="leaderboard-section" aria-labelledby="leaderboard-title">
-    <div className="rising-heading"><Trophy size={20} /><h2 id="leaderboard-title">{t('Most voted this month')}</h2></div>
-    <ol className="podium">{order.map(entry => { const rank = leaders.indexOf(entry) + 1; return <li key={entry.server.id} className={`podium-step rank-${rank}`}>
-      <a href={`/server/${encodeURIComponent(entry.server.id)}`}><ServerAvatar server={entry.server} size="large" rank={rank} /><strong>{entry.server.name}</strong><span className="meta-text">{label(entry.server.category || 'Community')}</span><span className="podium-votes">{t('{n} votes', { n: num(entry.votes) })}</span></a>
-      <span className="podium-base" aria-hidden="true">{rank}</span>
-    </li>; })}</ol>
-    <p className="podium-note">{t('Votes reset on the first day of each month. Winners keep a special frame for the month.')}</p>
   </section>;
 }
 
@@ -126,7 +111,6 @@ export function HomePage({ data, now }: { data: HomeData; now: number }) {
 
     <PersonalRows />
     {!filtered && <RisingSection servers={data.servers} now={now} />}
-    {!filtered && <LeaderboardSection servers={data.servers} />}
     {data.category !== 'all' && <CategoryHeader data={data} />}
 
     <section id="directory" className="directory-section" aria-labelledby="directory-title">
