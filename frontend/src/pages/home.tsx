@@ -7,7 +7,7 @@ import { ServerCard, EmptyState, ServerAvatar, OnlineCount } from '@/components/
 import { useI18n } from '@/lib/i18n';
 import { risingServers, weeklyClicks, leaderRank } from '@/lib/community';
 import { categoryLook, CategoryIcon } from '@/lib/categories';
-import { categories, languages, isSampleServer, type HomeData, type Server } from '@/types';
+import { languages, isSampleServer, type HomeData, type Server } from '@/types';
 import { directoryUrl, type BrowseState } from '@/lib/discovery';
 
 const interests = ['gaming', 'community', 'anime', 'music', 'coding', 'art', 'study', 'chill', 'j4j', 'giveaways', 'nitro', 'roblox', 'minecraft', 'valorant', 'movies', 'memes', 'friends', 'roleplay'];
@@ -124,10 +124,7 @@ export function HomePage({ data, now }: { data: HomeData; now: number }) {
           <SelectTrigger id="discovery-language" aria-label={t('Filter by language')}><SelectValue>{data.language === 'all' ? t('All languages') : label(data.language)}</SelectValue></SelectTrigger>
           <SelectContent><SelectItem value="all">{t('All languages')}</SelectItem>{languages.map(language => <SelectItem value={language} key={language}>{label(language)}</SelectItem>)}</SelectContent>
         </Select></div>
-        <div className="rail-field"><label htmlFor="discovery-category">{t('Category')}</label><Select value={data.category || 'all'} onValueChange={value => window.location.assign(url({ category: value }))}>
-          <SelectTrigger id="discovery-category" aria-label={t('Filter by category')}><SelectValue>{data.category === 'all' ? t('All categories') : label(data.category)}</SelectValue></SelectTrigger>
-          <SelectContent><SelectItem value="all">{t('All categories')}</SelectItem>{categories.map(category => <SelectItem value={category} key={category}>{label(category)}</SelectItem>)}</SelectContent>
-        </Select></div>
+
         <div className="rail-field"><label htmlFor="discovery-size">{t('Members')}</label><Select value={size} onValueChange={value => window.location.assign(url({ size: value }))}>
           <SelectTrigger id="discovery-size" aria-label={t('Filter by member count')}><SelectValue>{t(sizeLabels[size] || sizeLabels.all)}</SelectValue></SelectTrigger>
           <SelectContent>{Object.entries(sizeLabels).map(([value, text]) => <SelectItem key={value} value={value}>{t(text)}</SelectItem>)}</SelectContent>
