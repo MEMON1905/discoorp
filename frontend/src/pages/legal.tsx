@@ -3,10 +3,10 @@ import { useI18n } from '@/lib/i18n';
 import { legalContent, CONTACT_EMAIL, LEGAL_UPDATED, SUPPORT_SERVER_URL, type LegalDoc } from '@/lib/legal';
 
 export function LegalPage({ doc, siteUrl }: { doc: LegalDoc; siteUrl: string }) {
-  const { t, locale } = useI18n();
-  const page = legalContent(doc, locale);
+  const { t } = useI18n();
+  const page = legalContent(doc);
   const site = siteUrl.replace(/^https?:\/\//, '');
-  const updated = new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${LEGAL_UPDATED}T00:00:00Z`));
+  const updated = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${LEGAL_UPDATED}T00:00:00Z`));
   const other: LegalDoc = doc === 'privacy' ? 'terms' : 'privacy';
   return <article className="legal-page inner-page">
     <header className="legal-head">

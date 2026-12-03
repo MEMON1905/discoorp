@@ -493,10 +493,6 @@ input::placeholder,textarea::placeholder { color:var(--muted-foreground); opacit
 
 
 /* ——— Round 2: language, banners, presence, badges, live strip, rising, mascot, mobile join ——— */
-.lang-switch { display:inline-flex; padding:3px; border:1px solid var(--field-border); border-radius:8px; background:var(--card); font-family:var(--font-mono); font-size:11px; }
-.lang-switch a { min-width:30px; padding:4px 7px; border-radius:5px; text-align:center; color:var(--muted-foreground); transition:color .15s,background .15s; }
-.lang-switch a:hover { color:var(--foreground); }
-.lang-switch a.active { background:var(--foreground); color:var(--background); font-weight:500; }
 
 .server-banner { --banner-a:var(--avatar-bg); --banner-b:#3a352d; --banner-angle:45deg; position:relative; overflow:hidden; background-color:var(--banner-a); background-size:cover; background-position:center; }
 .server-banner:not(.has-image) { background-image:
@@ -565,7 +561,6 @@ input::placeholder,textarea::placeholder { color:var(--muted-foreground); opacit
 
 @media(max-width:1000px) { .rising-list { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:620px) {
-  .lang-switch { font-size:10px; } .lang-switch a { min-width:26px; padding:4px 5px; }
   .live-strip { margin-top:22px; border-radius:12px; padding:6px 6px 6px 10px; }
   .live-label { font-size:11px; }
   .rising-section { margin-top:34px; } .rising-heading h2 { font-size:22px; }

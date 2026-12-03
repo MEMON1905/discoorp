@@ -82,20 +82,6 @@ function startWebServer() {
   app.use('/sample-logos', express.static(path.join(__dirname, '..', '..', 'public', 'sample-logos')));
   app.use('/assets', express.static(path.join(__dirname, '..', '..', 'dist', 'client', 'assets'), { maxAge: '1y', immutable: true }));
 
-  // Interface language: ?hl= sets a cookie; otherwise the cookie, then the browser's preference.
-  app.use((req, res, next) => {
-    const requested = (req.query.hl || '').toString();
-    if (requested === 'tr' || requested === 'en') {
-      res.cookie('discoorp_hl', requested, { maxAge: 365 * 24 * 60 * 60 * 1000, sameSite: 'lax', httpOnly: true });
-      res.locals.locale = requested;
-    } else if (req.cookies?.discoorp_hl === 'tr' || req.cookies?.discoorp_hl === 'en') {
-      res.locals.locale = req.cookies.discoorp_hl;
-    } else {
-      res.locals.locale = /^tr\b/i.test(req.get('accept-language') || '') ? 'tr' : 'en';
-    }
-    next();
-  });
-
   // Canonical address for link previews and search engines.
   app.use((req, res, next) => { res.locals.canonical = `${siteUrl}${req.path}`; next(); });
 
@@ -140,7 +126,7 @@ function startWebServer() {
     } };
 
     res.send(
-      renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
+      renderApp({ canonical: res.locals.canonical, siteUrl,
         title: giveawaysOnly
           ? 'Live Giveaways — DISCOORP'
           : 'DISCOORP — Most Active Discord Servers',
@@ -154,7 +140,7 @@ function startWebServer() {
   // Monthly vote leaderboard
   app.get('/leaderboard', (req, res) => {
     const servers = store.listServers({ sort: 'votes' });
-    res.send(renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
+    res.send(renderApp({ canonical: res.locals.canonical, siteUrl,
       title: 'Leaderboard — DISCOORP',
       user: req.user,
       botInviteUrl: getBotInviteUrl(),
@@ -166,7 +152,7 @@ function startWebServer() {
   const legalTitles = { privacy: 'Privacy Policy — DISCOORP', terms: 'Terms of Service — DISCOORP' };
   for (const doc of ['privacy', 'terms']) {
     app.get(`/${doc}`, (req, res) => {
-      res.send(renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
+      res.send(renderApp({ canonical: res.locals.canonical, siteUrl,
         title: legalTitles[doc],
         description: doc === 'privacy' ? 'What Discoorp collects, why, and how to ask for it to be deleted.' : 'The rules for listing servers, bumping, voting and reviewing on Discoorp.',
         user: req.user,
@@ -204,7 +190,7 @@ function startWebServer() {
     } };
 
     res.send(
-      renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
+      renderApp({ canonical: res.locals.canonical, siteUrl,
         title: `Best #${activeTag} Discord Servers — DISCOORP`,
         description: `Discover and join the most active #${activeTag} Discord servers on Discoorp.`,
         user: req.user,
@@ -219,7 +205,7 @@ function startWebServer() {
     const server = store.getServer(req.params.id);
     if (!server) {
       res.status(404).send(
-        renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
+        renderApp({ canonical: res.locals.canonical, siteUrl,
           title: 'Server Not Found — DISCOORP',
           user: req.user,
           botInviteUrl: getBotInviteUrl(),
@@ -230,7 +216,7 @@ function startWebServer() {
     }
 
     res.send(
-      renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
+      renderApp({ canonical: res.locals.canonical, siteUrl,
         title: `${server.name} — DISCOORP`,
         description: server.shortDescription || server.description,
         image: /^https?:/.test(server.iconUrl || '') ? server.iconUrl : '/og-image.png',
@@ -354,7 +340,7 @@ function startWebServer() {
     const viewMode = (req.query.view || 'listed').toString();
 
     res.send(
-      renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
+      renderApp({ canonical: res.locals.canonical, siteUrl,
         title: viewMode === 'add' ? 'Add New Server — DISCOORP' : 'My Servers — DISCOORP',
         user: req.user,
         botInviteUrl: getBotInviteUrl(),
@@ -477,7 +463,7 @@ function startWebServer() {
     const botInGuild = Boolean(bot && bot.guilds.cache.has(server.id));
 
     res.send(
-      renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
+      renderApp({ canonical: res.locals.canonical, siteUrl,
         title: `${server.name} Published! — DISCOORP`,
         user: req.user,
         botInviteUrl: getBotInviteUrl(),
