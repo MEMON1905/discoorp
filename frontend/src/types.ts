@@ -6,6 +6,7 @@ export type Server = {
   hasLiveGiveaway?: boolean; giveawayText?: string; bumpCount?: number; lastBumpedAt?: number;
   totalJoins?: number; dailyJoins?: Record<string, number>; featured?: boolean;
   bannerUrl?: string | null; createdAt?: number;
+  verified?: boolean; monthlyVotes?: number; screenshots?: string[]; rules?: string[];
 };
 export type Guild = {
   id: string; name: string; iconUrl?: string | null; botInGuild: boolean; listed: Server | null;
@@ -16,6 +17,7 @@ export type HomeData = {
   servers: Server[]; popularTags: { tag: string; count: number }[];
   stats: { totalServers: number; totalMembers: number; totalJoins: number; liveGiveaways: number };
   query: string; activeTag: string; category: string; language: string; sort: string; giveawaysOnly: boolean;
+  size?: string; activity?: string;
 };
 export type DashboardData = {
   oauthConfigured: boolean; guilds: Guild[]; selectedGuild: Guild | null; viewMode: string; message: string;

@@ -5,4 +5,6 @@ import type { AppData } from './types';
 
 const element = document.getElementById('app-data');
 const root = document.getElementById('root');
-if (root && element?.textContent) hydrateRoot(root, <App {...JSON.parse(element.textContent) as AppData} />);
+if (root && element?.textContent) {
+  hydrateRoot(root, <App {...JSON.parse(element.textContent) as AppData} />);
+}

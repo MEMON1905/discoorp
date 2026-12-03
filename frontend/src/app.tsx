@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import { Search, Plus, Globe2, Check } from 'lucide-react';
+import { Search, Plus, Globe2, Check, Sun, Moon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -12,6 +12,12 @@ import { ServerCard, EmptyState } from '@/components/server-card';
 import { CopyButton } from '@/components/copy-button';
 import type { AppData, View } from '@/types';
 import { LocaleProvider, useI18n, type Locale } from '@/lib/i18n';
+
+function ThemeToggle() {
+  const { t } = useI18n();
+  // The click is handled by the inline enhancement script so it also works before hydration.
+  return <button type="button" className="theme-toggle" data-theme-toggle aria-label={t('Switch light or dark theme')} title={t('Switch light or dark theme')}><Sun size={17} className="icon-sun" /><Moon size={17} className="icon-moon" /></button>;
+}
 
 function LanguageSwitch() {
   const { locale, t } = useI18n();
@@ -35,7 +41,7 @@ function Header({ data }: { data: AppData }) {
   const links = [{ id: 'discover', href: '/', label: t('Discover') }, { id: 'giveaways', href: '/?giveaways=1', label: t('Giveaways') }, { id: 'dashboard', href: '/dashboard', label: t('My servers') }];
   return <header className="site-header"><div className="header-inner"><a href="/" className="wordmark" aria-label={t('Discoorp home')}><img src="/logo.png" alt="" width="36" height="36" /><span>discoorp<span className="wordmark-dot">.</span></span></a>
     <nav className="primary-nav" aria-label={t('Main navigation')}><ActiveSurface items={links} active={active} /></nav>
-    <div className="header-actions"><LanguageSwitch /><Dialog open={searchOpen} onOpenChange={setSearchOpen}><DialogTrigger asChild><Button className="header-search" variant="ghost" aria-label={t('Search communities')}><Search size={18} /><kbd>/</kbd></Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>{t('Find your kind of people.')}</DialogTitle><DialogDescription>{t('Search by server name, a shared interest, or a few words.')}</DialogDescription></DialogHeader><form action={`${browse?.activeTag ? `/tag/${encodeURIComponent(browse.activeTag)}` : '/'}#directory`} method="GET" className="dialog-search"><Input name="q" defaultValue={browse?.query} aria-label={t('Search directory')} placeholder={t('Gaming, music, study groups…')} autoFocus required />
+    <div className="header-actions"><ThemeToggle /><LanguageSwitch /><Dialog open={searchOpen} onOpenChange={setSearchOpen}><DialogTrigger asChild><Button className="header-search" variant="ghost" aria-label={t('Search communities')}><Search size={18} /><kbd>/</kbd></Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>{t('Find your kind of people.')}</DialogTitle><DialogDescription>{t('Search by server name, a shared interest, or a few words.')}</DialogDescription></DialogHeader><form action={`${browse?.activeTag ? `/tag/${encodeURIComponent(browse.activeTag)}` : '/'}#directory`} method="GET" className="dialog-search"><Input name="q" defaultValue={browse?.query} aria-label={t('Search directory')} placeholder={t('Gaming, music, study groups…')} autoFocus required />
         {browse && <>{browse.language !== 'all' && <input type="hidden" name="lang" value={browse.language} />}{browse.category !== 'all' && <input type="hidden" name="category" value={browse.category} />}{browse.sort !== 'bumped' && <input type="hidden" name="sort" value={browse.sort} />}{browse.giveawaysOnly && <input type="hidden" name="giveaways" value="1" />}</>}
         <Button type="submit">{t('Search')}</Button></form></DialogContent></Dialog>
       <Button className="header-add" variant="outline" asChild><a href="/dashboard?view=add"><Plus size={15} />{t('List a server')}</a></Button>
@@ -63,6 +69,9 @@ export function App(data: AppData) {
 function Shell(data: AppData) {
   const { view } = data;
   const { t } = useI18n();
+  // Hydration is committed once this effect runs; the inline enhancement script waits for it
+  // before filling favorites and recently viewed, so React and the script never edit the same markup at once.
+  useEffect(() => { (window as Window & { __discoorpHydrated?: boolean }).__discoorpHydrated = true; window.dispatchEvent(new Event('discoorp:hydrated')); }, []);
   return <MotionConfig reducedMotion="user"><a className="skip-link" href="#main-content">{t('Skip to content')}</a><Header data={data} /><main id="main-content" className="site-main">
     {view.page === 'home' && <HomePage data={view.props} now={data.now} />}
     {view.page === 'server' && <ServerPage {...view.props} user={data.user} now={data.now} />}

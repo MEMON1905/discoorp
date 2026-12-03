@@ -60,3 +60,59 @@ export function risingServers(servers: Server[], now: number, limit = 4) {
 export function recentlyPushed(servers: Server[], limit = 8) {
   return [...servers].filter(s => s.lastBumpedAt).sort((a, b) => (b.lastBumpedAt || 0) - (a.lastBumpedAt || 0)).slice(0, limit);
 }
+
+// ——— Round 3: verification, votes, gallery, rules, reviews (sample values until the backend provides them) ———
+export function isVerified(server: Server) {
+  return server.verified ?? (isSampleServer(server) && hash(server.id + 'v') % 2 === 0);
+}
+
+export function monthlyVotes(server: Server) {
+  if (typeof server.monthlyVotes === 'number') return server.monthlyVotes;
+  return isSampleServer(server) ? 40 + hash(server.id + 'votes') % 460 : 0;
+}
+
+export function monthlyLeaders(servers: Server[], limit = 3) {
+  return [...servers].map(server => ({ server, votes: monthlyVotes(server) })).filter(e => e.votes > 0).sort((a, b) => b.votes - a.votes).slice(0, limit);
+}
+
+// 1, 2, 3 for this month's top-voted servers, used for the avatar frame.
+export function leaderRank(server: Server, servers: Server[]) {
+  const index = monthlyLeaders(servers).findIndex(e => e.server.id === server.id);
+  return index === -1 ? 0 : index + 1;
+}
+
+export const sampleRules = ['Be kind and respect everyone.', 'No spam, ads or unsolicited DMs.', 'Keep each channel on topic.', 'No NSFW or harmful content.', 'Listen to the moderators.'];
+
+export function serverRules(server: Server) {
+  if (server.rules?.length) return server.rules;
+  return isSampleServer(server) ? sampleRules.slice(0, 4 + hash(server.id) % 2) : [];
+}
+
+export function hasGallery(server: Server) {
+  return Boolean(server.screenshots?.length) || isSampleServer(server);
+}
+
+const sampleReviewers = ['mavi_kedi', 'nightowl', 'Ece', 'kuzey.dev', 'Sora', 'pixelpanda', 'Deniz', 'lofi_luke'];
+const sampleComments = [
+  'Friendly people and active voice chat almost every night.',
+  'Moderators answer quickly. Found a great squad here.',
+  'Nice events, though it can get quiet on weekdays.',
+  'Welcoming from the first message. Glad I joined.',
+  'Good channels for beginners, helpful pinned guides.',
+];
+
+export function sampleReviews(server: Server, now: number) {
+  if (!isSampleServer(server)) return [];
+  const h = hash(server.id + 'reviews');
+  return [0, 1, 2].map(i => ({
+    userId: `sample-${i}`, username: sampleReviewers[(h + i * 3) % sampleReviewers.length],
+    rating: [5, 4, 5, 3, 4][(h + i * 2) % 5],
+    comment: sampleComments[(h + i) % sampleComments.length], createdAt: now - (i + 1) * (h % 5 + 1) * DAY,
+  }));
+}
+
+export function ratingDistribution(reviews: { rating: number }[]) {
+  const counts = [5, 4, 3, 2, 1].map(star => ({ star, count: reviews.filter(r => Math.round(r.rating) === star).length }));
+  const total = reviews.length || 1;
+  return counts.map(c => ({ ...c, share: c.count / total }));
+}
