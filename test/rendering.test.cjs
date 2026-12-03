@@ -85,3 +85,13 @@ test('standalone previews use an H2 after the page H1', () => {
     assert.match(html, /<h2[^>]*>(?:<a[^>]*>)?The After Hours Club/);
   }
 });
+
+test('real server cards open their detail page, and a bare listing still renders it', () => {
+  const real = { id: '1234567890', name: 'Real Guild', tags: [], memberCount: 42 };
+  const home = renderApp(discoveryPage({ servers: [real] }));
+  assert.match(home, /class="server-card-overlay" href="\/server\/1234567890"/);
+  assert.match(home, /href="\/join\/1234567890"/);
+  const detail = renderApp({ title: 'Real Guild', view: { page: 'server', props: { server: real, message: '' } } });
+  assert.match(detail, /<h1[^>]*>Real Guild/);
+  assert.match(detail, /href="\/join\/1234567890"/);
+});
