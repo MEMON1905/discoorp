@@ -30,7 +30,7 @@ export type View =
   | { page: 'leaderboard'; props: { servers: Server[] } }
   | { page: 'legal'; props: { doc: 'privacy' | 'terms'; siteUrl: string } }
   | { page: 'not-found'; props: Record<string, never> };
-export type AppData = { locale?: 'tr' | 'en'; title: string; description?: string; user: User | null; botInviteUrl: string; now: number; view: View };
+export type AppData = { title: string; description?: string; user: User | null; botInviteUrl: string; now: number; view: View };
 
 export const languages = ['English', 'Turkish', 'Global / Multi-Language', 'German', 'Spanish', 'French', 'Russian', 'Portuguese', 'Arabic', 'Italian', 'Polish', 'Dutch', 'Japanese', 'Korean', 'Chinese', 'Indonesian', 'Hindi', 'Other'];
 export const categories = ['J4J', 'Giveaways', 'Community', 'Gaming', 'Anime & Manga', 'Advertising', 'Social & Chat', 'Music', 'Roleplay', 'Technology & Coding', 'Crypto & Trading', 'Art & Design', 'Movies & TV', 'Education & Study', 'Memes & Fun', 'Minecraft', 'Roblox', 'Valorant & FPS', 'FiveM & GTA', 'Support & Bots', 'Other'];

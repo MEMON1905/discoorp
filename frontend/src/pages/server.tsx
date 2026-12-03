@@ -45,21 +45,21 @@ function SharePreview({ server }: { server: Server }) {
   </div>;
 }
 
-// Hours and minutes until the next vote, e.g. "11 h 20 min" / "11 sa 20 dk".
-function waitText(ms: number, locale: string) {
+// Hours and minutes until the next vote, e.g. "11 h 20 min".
+function waitText(ms: number) {
   const minutes = Math.max(1, Math.ceil(ms / 60000));
   const h = Math.floor(minutes / 60), m = minutes % 60;
-  const [hu, mu] = locale === 'tr' ? ['sa', 'dk'] : ['h', 'min'];
+  const [hu, mu] = ['h', 'min'];
   return h ? `${h} ${hu}${m ? ` ${m} ${mu}` : ''}` : `${m} ${mu}`;
 }
 
 function VoteButton({ server, user, votes, remainingMs }: { server: Server; user: User | null; votes: number; remainingMs: number }) {
-  const { t, num, locale } = useI18n();
+  const { t, num } = useI18n();
   const content = <><ThumbsUp size={16} />{t('Vote')} <span className="vote-count">{num(votes)}</span></>;
   if (isSampleServer(server)) return <Button size="lg" variant="outline" disabled className="vote-button">{content}</Button>;
   const target = `/server/${encodeURIComponent(server.id)}`;
   if (!user) return <Button size="lg" variant="outline" className="vote-button" asChild><a href={`/auth/login?next=${encodeURIComponent(target)}`} title={t('Sign in with Discord to vote')}>{content}</a></Button>;
-  if (remainingMs > 0) return <Button size="lg" variant="outline" disabled className="vote-button" title={t('You can vote again in {time}', { time: waitText(remainingMs, locale) })}><Clock3 size={16} />{t('Vote again in {time}', { time: waitText(remainingMs, locale) })} <span className="vote-count">{num(votes)}</span></Button>;
+  if (remainingMs > 0) return <Button size="lg" variant="outline" disabled className="vote-button" title={t('You can vote again in {time}', { time: waitText(remainingMs) })}><Clock3 size={16} />{t('Vote again in {time}', { time: waitText(remainingMs) })} <span className="vote-count">{num(votes)}</span></Button>;
   return <form action={`${target}/vote`} method="POST" className="vote-form"><Button size="lg" variant="outline" type="submit" className="vote-button">{content}</Button></form>;
 }
 
@@ -67,7 +67,7 @@ export function ServerPage({ server, message, vote, user, now, shareUrl }: { ser
   const [rating, setRating] = useState(5);
   const today = new Date(now).toISOString().slice(0, 10);
   const sample = isSampleServer(server);
-  const { t, num, ago, label, locale } = useI18n();
+  const { t, num, ago, label } = useI18n();
   const reviews = server.reviews?.length ? server.reviews : sampleReviews(server, now);
   const average = reviews.length ? Math.round(reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length * 10) / 10 : 0;
   const votes = monthlyVotes(server);
@@ -86,7 +86,7 @@ export function ServerPage({ server, message, vote, user, now, shareUrl }: { ser
       <Gallery server={server} />
       <RulesSummary server={server} />
       <section className="content-section reviews-section"><div className="review-heading"><div><h2>{t('The word around here.')}</h2></div></div>
-        {reviews.length > 0 && <div className="rating-summary"><div className="rating-big"><strong>{average.toLocaleString(locale === 'tr' ? 'tr-TR' : 'en-US')}</strong><span className="rating-stars">{[1, 2, 3, 4, 5].map(n => <Star key={n} size={16} fill={n <= Math.round(average) ? 'currentColor' : 'none'} />)}</span><small>{t('{n} reviews', { n: reviews.length })}</small></div><div className="rating-bars">{ratingDistribution(reviews).map(row => <div key={row.star} className="rating-bar"><span>{row.star}</span><Star size={11} fill="currentColor" /><span className="bar"><span style={{ width: `${row.share * 100}%` }} /></span><small>{row.count}</small></div>)}</div></div>}
+        {reviews.length > 0 && <div className="rating-summary"><div className="rating-big"><strong>{average.toLocaleString('en-US')}</strong><span className="rating-stars">{[1, 2, 3, 4, 5].map(n => <Star key={n} size={16} fill={n <= Math.round(average) ? 'currentColor' : 'none'} />)}</span><small>{t('{n} reviews', { n: reviews.length })}</small></div><div className="rating-bars">{ratingDistribution(reviews).map(row => <div key={row.star} className="rating-bar"><span>{row.star}</span><Star size={11} fill="currentColor" /><span className="bar"><span style={{ width: `${row.share * 100}%` }} /></span><small>{row.count}</small></div>)}</div></div>}
         {sample ? <p className="muted-text">{t('Sample reviews are shown for preview only.')}</p> : user ? <form action={`/server/${encodeURIComponent(server.id)}/review`} method="POST" className="review-form"><Label htmlFor="review-comment">{t('How’s the community?')}</Label><input type="hidden" name="rating" value={rating} /><div className="star-picker" aria-label={t('Your rating')}>{[1, 2, 3, 4, 5].map(n => <motion.button whileTap={{ scale: 0.85 }} key={n} type="button" aria-label={t(n === 1 ? '{n} star' : '{n} stars', { n })} aria-pressed={rating === n} onClick={() => setRating(n)}><Star size={26} fill={n <= rating ? 'currentColor' : 'none'} className={n <= rating ? 'star-active' : ''} /></motion.button>)}<span>{rating} / 5</span></div><Textarea id="review-comment" name="comment" maxLength={400} rows={3} placeholder={t('A few words for the next person who joins…')} /><Button type="submit">{t('Save your review')}</Button><p className="meta-text">{t('One review per person. Posting again updates yours.')}</p></form>
         : <div className="review-login"><MessageCircle size={20} /><p>{t('Been here before?')} <a href="/auth/login">{t('Sign in with Discord')}</a> {t('to leave a review.')}</p></div>}
         <div className="review-list">{reviews.length ? reviews.map(review => <article className="review-entry" key={review.userId}><div className="review-entry-top"><div className="review-person"><span className="review-avatar">{review.username.charAt(0)}</span><strong>{review.username}</strong></div><span className="rating"><Star size={12} fill="currentColor" />{review.rating}<small>{ago(review.createdAt, now)}</small></span></div>{review.comment && <p>{sample ? t(review.comment) : review.comment}</p>}</article>) : <p className="muted-text">{t('No reviews yet. You could be the first.')}</p>}</div>

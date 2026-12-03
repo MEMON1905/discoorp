@@ -1,8 +1,6 @@
-// Privacy Policy and Terms of Service copy. Legal text is kept whole per language
-// (instead of phrase-by-phrase in tr.ts) so each version reads as one document.
+// Privacy Policy and Terms of Service copy.
 // Keep this in line with what the site and bot actually do: src/web/server.js, src/db/store.js,
 // src/web/enhance.js and src/bot/bot.js.
-import type { Locale } from '@/lib/i18n';
 
 export type LegalDoc = 'privacy' | 'terms';
 export type LegalSection = { heading: string; paragraphs?: string[]; items?: string[] };
@@ -37,7 +35,6 @@ const privacyEn: LegalContent = {
     ] },
     { heading: 'Cookies and browser storage', paragraphs: ['We use only cookies that the site needs to work. There are no advertising or analytics cookies.'], items: [
       'discoorp_sid: keeps you signed in (signed, HTTP-only, 7 days).',
-      'discoorp_hl: remembers your language choice (1 year).',
       'discoorp_next: sends you back to the page you were on after sign-in (10 minutes).',
       'Local storage in your browser: your theme (discoorp-theme), favorites (discoorp-favorites) and recently viewed servers (discoorp-recent). These never leave your device.',
       'Session storage: an unsaved listing draft, cleared when you publish or close the tab.',
@@ -56,46 +53,6 @@ const privacyEn: LegalContent = {
   ],
 };
 
-const privacyTr: LegalContent = {
-  title: 'Gizlilik Politikası',
-  intro: 'Bu politika, Discoorp\'un ({site} adresindeki web sitesi ve Discoorp Discord botu) hangi verileri neden topladığını ve bu konuda neler yapabileceğini açıklar. Bir sunucu dizini işletmek için olabildiğince az veri topluyoruz.',
-  sections: [
-    { heading: 'Discord ile giriş', paragraphs: [
-      'Discoorp\'u hesap açmadan gezebilirsin. Giriş yaptığında "identify" ve "guilds" izinleriyle Discord OAuth2 kullanırız. Discord şifreni veya e-posta adresini hiçbir zaman görmeyiz.',
-      'Discord\'dan kullanıcı kimliğini (ID), görünen adını ve avatarını; ayrıca sahibi olduğun ya da Sunucuyu Yönet veya Yönetici iznine sahip olduğun sunucuların kimliğini, adını ve simgesini saklarız. Bu sunucu listesini yalnızca o sunucuları listeleyip yönetebilmen için kullanırız. Discord erişim anahtarı (token) bu bilgileri okumak için girişte bir kez kullanılır ve saklanmaz.',
-    ] },
-    { heading: 'Neleri saklıyoruz', items: [
-      'Oturumlar: yukarıda anlatılan Discord profili ve yönetebildiğin sunucu listesi; çıkış yapana kadar saklanır.',
-      'Sunucu ilanları: bir sunucuyu listelediğinde kimliğini, adını, simgesini, üye ve çevrim içi sayılarını, davet bağlantısını, açıklamasını, etiketlerini, dilini, kategorisini, çekiliş metnini ve listeleyen kişinin Discord kimliğini saklarız. İlanlar herkese açıktır.',
-      'Oylar: her oy için Discord kullanıcı kimliğini ve o sunucuya son oy verdiğin zamanı saklarız; böylece 12 saatlik bekleme süresini uygulayabiliriz. Aylık toplamlar herkese açıktır, kimin oy verdiği gösterilmez.',
-      'Değerlendirmeler: Discord kullanıcı kimliğin, görünen adın, yıldız puanın, yorumun ve tarih. Görünen adın, puanın ve yorumun sunucu sayfasında herkese açık gösterilir.',
-      'Katılma tıklamaları: biri Katıl düğmesini kullandığında o sunucunun toplam ve günlük sayacını bir artırırız. Kimin tıkladığını kaydetmeyiz.',
-      'Öne çıkarmalar: listelenen her sunucu için /up kullanım zamanı ve sayısı.',
-    ] },
-    { heading: 'Discoorp botu', paragraphs: [
-      'Bot yalnızca Guilds gateway intent\'ini kullanır. Mesaj içeriklerini veya üye listelerini okumaz. Bir sunucu listelendiğinde ya da öne çıkarıldığında sunucu adını, simgesini ve yaklaşık üye ve çevrim içi sayılarını okur.',
-      'Her ilanın Katıl düğmesinin çalışması için bot, erişebildiği bir yazı kanalında kalıcı bir davet (süresiz, sınırsız kullanım) oluşturur; sunucunun özel (vanity) bağlantısı varsa onu kullanır. Sunucu yetkilileri bu daveti Discord\'dan istedikleri zaman silebilir; yeniden listeleme yeni bir davet oluşturur.',
-    ] },
-    { heading: 'Çerezler ve tarayıcı depolama', paragraphs: ['Yalnızca sitenin çalışması için gereken çerezleri kullanırız. Reklam veya analiz çerezi yoktur.'], items: [
-      'discoorp_sid: oturumunu açık tutar (imzalı, yalnızca HTTP, 7 gün).',
-      'discoorp_hl: dil tercihini hatırlar (1 yıl).',
-      'discoorp_next: girişten sonra seni bulunduğun sayfaya geri gönderir (10 dakika).',
-      'Tarayıcının yerel depolaması: tema (discoorp-theme), favoriler (discoorp-favorites) ve son görüntülenen sunucular (discoorp-recent). Bunlar cihazından hiç çıkmaz.',
-      'Oturum depolaması: kaydedilmemiş ilan taslağı; yayınladığında veya sekmeyi kapattığında silinir.',
-    ] },
-    { heading: 'Verileri kimlerle paylaşıyoruz', paragraphs: [
-      'Kişisel verileri satmayız veya kiralamayız; üçüncü taraf analiz ya da reklam kullanmayız. Veriler yalnızca girişi ve botu çalıştırmak için gerektiği kadar Discord ile ve siteyi barındıran hosting sağlayıcısıyla paylaşılır. Sunucu simgeleri Discord\'un CDN\'inden yüklenir. Yasanın gerektirdiği durumlarda bilgi paylaşabiliriz.',
-    ] },
-    { heading: 'Ne kadar süre saklıyoruz', paragraphs: [
-      'Oturumlar çıkış yaptığında silinir. İlanlar; oyları, değerlendirmeleri ve istatistikleriyle birlikte sunucu Discoorp\'tan kaldırılana kadar kalır. Bir ilanı panelden kaldırmak onu oy kayıtlarıyla birlikte siler. Değerlendirmelerinin veya Discord kimliğine bağlı diğer verilerin silinmesini istediğin zaman isteyebilirsin.',
-    ] },
-    { heading: 'Hakların', paragraphs: [
-      'Yaşadığın yere göre (örneğin KVKK veya GDPR kapsamında) verilerine erişme, düzeltme, silme, dışa aktarma ve işlenmesine itiraz etme hakların olabilir. Aşağıdaki iletişim bilgilerinden bize ulaş, 30 gün içinde yanıt veririz.',
-    ] },
-    { heading: 'Çocuklar', paragraphs: ['Discoorp, Discord\'un asgari yaş şartını (13 veya yerel yasaların gerektirdiği daha yüksek yaş) karşılayan kişiler içindir. Daha küçük çocuklardan bilerek veri toplamayız.'] },
-    { heading: 'Değişiklikler', paragraphs: ['Bu politika değişirse sayfanın üstündeki tarihi güncelleriz. Önemli değişiklikleri destek sunucumuzda da duyururuz.'] },
-  ],
-};
 
 const termsEn: LegalContent = {
   title: 'Terms of Service',
@@ -132,46 +89,9 @@ const termsEn: LegalContent = {
   ],
 };
 
-const termsTr: LegalContent = {
-  title: 'Kullanım Şartları',
-  intro: 'Bu şartlar {site} adresindeki Discoorp web sitesi ve Discoorp Discord botu için geçerlidir. Bunlardan birini kullanarak şartları kabul etmiş olursun. Kabul etmiyorsan lütfen Discoorp\'u kullanma.',
-  sections: [
-    { heading: 'Önce Discord\'un kuralları', paragraphs: [
-      'Discord Hizmet Koşulları\'na ve Topluluk Kuralları\'na uymalı ve Discord\'un asgari yaş şartını karşılamalısın. Discoorp bağımsız bir projedir; Discord ile bağlantılı değildir ve Discord tarafından desteklenmez.',
-    ] },
-    { heading: 'Sunucu listeleme', items: [
-      'Yalnızca sahibi olduğun ya da Sunucuyu Yönet veya Yönetici iznine sahip olduğun sunucuları listeleyebilirsin.',
-      'İlanından sen sorumlusun: açıklaması, etiketleri, çekiliş metni ve sunucuda olan her şey.',
-      'İlanlar doğru olmalıdır. Yasa dışı, cinsel veya yetişkinlere yönelik, dolandırıcılık, hack, raid ya da tacizi teşvik eden veya Discord kurallarını çiğneyen sunucuları listeleme. Bu nedenle bazı etiketler engellenmiştir.',
-      'Listelemek için bot sunucunda olmalıdır. Katıl düğmesinin çalışması için kalıcı bir davet oluşturur (veya özel bağlantını kullanır); listelediğinde veya öne çıkardığında sunucu adını, simgesini ve üye sayılarını günceller.',
-      'Botu çıkarmak veya davetini silmek ilanının çalışmamasına yol açabilir. İlanını panelden istediğin zaman kaldırabilirsin.',
-    ] },
-    { heading: 'Öne çıkarma, oylar ve değerlendirmeler', items: [
-      'Her sunucu /up ile 2 saatte bir öne çıkarılabilir. Her Discord hesabı bir sunucuya 12 saatte bir oy verebilir; aylık toplamlar her ayın ilk günü sıfırlanır.',
-      'Öne çıkarmaları, oyları, değerlendirmeleri veya katılma sayılarını manipüle etme; örneğin yan hesaplar, otomasyon ya da oy veya olumlu yorum karşılığında ödül vererek.',
-      'Değerlendirmeler dürüst ve sunucuyla ilgili olmalıdır. Spam, nefret söylemi, taciz veya başkalarının kişisel bilgileri yasaktır.',
-    ] },
-    { heading: 'Moderasyon', paragraphs: [
-      'Bu şartları çiğnediğini veya topluluğa zarar verdiğini düşündüğümüz herhangi bir ilanı, değerlendirmeyi, oyu veya öne çıkarmayı düzenleyebilir, gizleyebilir ya da kaldırabilir; herhangi bir kullanıcıyı veya sunucuyu Discoorp\'tan engelleyebiliriz. Makul olduğu durumlarda nedenini destek sunucumuzda bildiririz.',
-    ] },
-    { heading: 'Bizim içeriğimiz ve seninki', paragraphs: [
-      'Sunucu adları, simgeleri, açıklamaları ve değerlendirmeler onları oluşturan kişilere aittir. Bunları göndererek, listelendikleri sürece Discoorp\'ta ve botta gösterilmelerine izin vermiş olursun. Discoorp adı, logosu ve site tasarımı Discoorp\'a aittir.',
-    ] },
-    { heading: 'Garanti yok', paragraphs: [
-      'Discoorp "olduğu gibi" sunulur. Her zaman erişilebilir olacağını, sıralamaların veya istatistiklerin kesin olduğunu ya da listelenen her sunucunun güvenli olduğunu garanti etmiyoruz. Discoorp\'taki topluluklar bizim değil, kendi sahiplerinin yönetimindedir; katılırken kendi değerlendirmeni yap. Yasaların izin verdiği ölçüde Discoorp, site veya botun kullanımından doğan dolaylı zararlardan sorumlu değildir.',
-    ] },
-    { heading: 'Değişiklikler ve sona erme', paragraphs: [
-      'Bu şartları veya hizmeti değiştirebiliriz. Şartlar değiştiğinde sayfanın üstündeki tarihi güncelleriz; Discoorp\'u kullanmaya devam etmen yeni şartları kabul ettiğin anlamına gelir. İlanlarını kaldırıp botu sunucundan atarak ve çıkış yaparak Discoorp\'u istediğin zaman bırakabilirsin.',
-    ] },
-    { heading: 'Gizlilik', paragraphs: ['Gizlilik Politikamız hangi verileri topladığımızı ve nasıl kullandığımızı açıklar.'] },
-  ],
-};
 
-const content: Record<LegalDoc, Record<Locale, LegalContent>> = {
-  privacy: { en: privacyEn, tr: privacyTr },
-  terms: { en: termsEn, tr: termsTr },
-};
+const content: Record<LegalDoc, LegalContent> = { privacy: privacyEn, terms: termsEn };
 
-export function legalContent(doc: LegalDoc, locale: Locale) {
-  return content[doc][locale] ?? content[doc].en;
+export function legalContent(doc: LegalDoc) {
+  return content[doc];
 }

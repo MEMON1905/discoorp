@@ -14,18 +14,12 @@ import { SUPPORT_SERVER_URL } from '@/lib/legal';
 import { ServerCard, EmptyState } from '@/components/server-card';
 import { CopyButton } from '@/components/copy-button';
 import type { AppData, View } from '@/types';
-import { LocaleProvider, useI18n, type Locale } from '@/lib/i18n';
+import { useI18n } from '@/lib/i18n';
 
 function ThemeToggle() {
   const { t } = useI18n();
   // The click is handled by the inline enhancement script so it also works before hydration.
   return <button type="button" className="theme-toggle" data-theme-toggle aria-label={t('Switch light or dark theme')} title={t('Switch light or dark theme')}><Sun size={17} className="icon-sun" /><Moon size={17} className="icon-moon" /></button>;
-}
-
-function LanguageSwitch() {
-  const { locale, t } = useI18n();
-  const options: { id: Locale; label: string }[] = [{ id: 'tr', label: 'TR' }, { id: 'en', label: 'EN' }];
-  return <div className="lang-switch" role="group" aria-label={t('Language')}>{options.map(option => <a key={option.id} href={`?hl=${option.id}`} data-hl={option.id} hrefLang={option.id} aria-current={locale === option.id ? 'true' : undefined} className={locale === option.id ? 'active' : ''}>{option.label}</a>)}</div>;
 }
 
 function Header({ data }: { data: AppData }) {
@@ -44,7 +38,7 @@ function Header({ data }: { data: AppData }) {
   const links = [{ id: 'discover', href: '/', label: t('Discover') }, { id: 'giveaways', href: '/?giveaways=1', label: t('Giveaways') }, { id: 'leaderboard', href: '/leaderboard', label: t('Leaderboard') }, { id: 'dashboard', href: '/dashboard', label: t('My servers') }];
   return <header className="site-header"><div className="header-inner"><a href="/" className="wordmark" aria-label={t('Discoorp home')}><img src="/logo.png" alt="" width="36" height="36" /><span>discoorp<span className="wordmark-dot">.</span></span></a>
     <nav className="primary-nav" aria-label={t('Main navigation')}><ActiveSurface items={links} active={active} /></nav>
-    <div className="header-actions"><ThemeToggle /><LanguageSwitch /><Dialog open={searchOpen} onOpenChange={setSearchOpen}><DialogTrigger asChild><Button className="header-search" variant="ghost" aria-label={t('Search communities')}><Search size={18} /><kbd>/</kbd></Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>{t('Find your kind of people.')}</DialogTitle><DialogDescription>{t('Search by server name, a shared interest, or a few words.')}</DialogDescription></DialogHeader><form action={`${browse?.activeTag ? `/tag/${encodeURIComponent(browse.activeTag)}` : '/'}#directory`} method="GET" className="dialog-search"><Input name="q" defaultValue={browse?.query} aria-label={t('Search directory')} placeholder={t('Gaming, music, study groups…')} autoFocus required />
+    <div className="header-actions"><ThemeToggle /><Dialog open={searchOpen} onOpenChange={setSearchOpen}><DialogTrigger asChild><Button className="header-search" variant="ghost" aria-label={t('Search communities')}><Search size={18} /><kbd>/</kbd></Button></DialogTrigger><DialogContent><DialogHeader><DialogTitle>{t('Find your kind of people.')}</DialogTitle><DialogDescription>{t('Search by server name, a shared interest, or a few words.')}</DialogDescription></DialogHeader><form action={`${browse?.activeTag ? `/tag/${encodeURIComponent(browse.activeTag)}` : '/'}#directory`} method="GET" className="dialog-search"><Input name="q" defaultValue={browse?.query} aria-label={t('Search directory')} placeholder={t('Gaming, music, study groups…')} autoFocus required />
         {browse && <>{browse.language !== 'all' && <input type="hidden" name="lang" value={browse.language} />}{browse.category !== 'all' && <input type="hidden" name="category" value={browse.category} />}{browse.sort !== 'bumped' && <input type="hidden" name="sort" value={browse.sort} />}{browse.giveawaysOnly && <input type="hidden" name="giveaways" value="1" />}</>}
         <Button type="submit">{t('Search')}</Button></form></DialogContent></Dialog>
       <Button className="header-add" variant="outline" asChild><a href="/dashboard?view=add"><Plus size={15} />{t('List a server')}</a></Button>
@@ -66,7 +60,7 @@ function PublishedPage({ view, now, ownerId }: { view: Extract<View, { page: 'pu
 }
 
 export function App(data: AppData) {
-  return <LocaleProvider locale={data.locale || 'en'}><Shell {...data} /></LocaleProvider>;
+  return <Shell {...data} />;
 }
 
 function Shell(data: AppData) {

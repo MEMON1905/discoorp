@@ -105,9 +105,9 @@ test('the vote button posts for signed-in users, asks guests to sign in and show
   assert(open.includes(`action="/server/${real.id}/vote"`));
 
   page.view.props.vote = { remainingMs: 3 * 60 * 60 * 1000 + 5 * 60 * 1000 };
-  const waiting = renderApp({ ...page, locale: 'tr' });
+  const waiting = renderApp(page);
   assert(!waiting.includes(`/server/${real.id}/vote`));
-  assert.match(waiting, /3 sa 5 dk sonra tekrar/);
+  assert.match(waiting, /3 h 5 min/);
 
   const guest = renderApp({ ...page, user: null });
   assert(guest.includes(`/auth/login?next=${encodeURIComponent(`/server/${real.id}`)}`));
@@ -127,21 +127,21 @@ test('server page share menu links to the server page, not a blank target', () =
   assert(!/href=""|href="#"|href="about:blank"/.test(html.split('share-menu')[1] || ''), 'No empty share links');
 });
 
-test('privacy and terms pages render in both languages and are linked from the footer', () => {
+test('privacy and terms pages render and are linked from the footer', () => {
   for (const doc of ['privacy', 'terms']) {
-    const page = { title: 'Legal', view: { page: 'legal', props: { doc, siteUrl: 'https://example.test' } } };
-    const en = renderApp({ ...page, locale: 'en', siteUrl: 'https://example.test' });
-    const tr = renderApp({ ...page, locale: 'tr', siteUrl: 'https://example.test' });
-    assert.match(en, doc === 'privacy' ? /<h1>Privacy Policy<\/h1>/ : /<h1>Terms of Service<\/h1>/);
-    assert.match(tr, doc === 'privacy' ? /<h1>Gizlilik Politikası<\/h1>/ : /<h1>Kullanım Şartları<\/h1>/);
-    assert(en.includes('example.test'), 'Uses the configured site address');
-    for (const html of [en, tr]) {
-      assert(html.includes('href="/privacy"'));
-      assert(html.includes('href="/terms"'));
-      assert(html.includes('https://discord.gg/nFFWzwCe55'));
-    }
+    const html = renderApp({ title: 'Legal', siteUrl: 'https://example.test', view: { page: 'legal', props: { doc, siteUrl: 'https://example.test' } } });
+    assert.match(html, doc === 'privacy' ? /<h1>Privacy Policy<\/h1>/ : /<h1>Terms of Service<\/h1>/);
+    assert(html.includes('example.test'), 'Uses the configured site address');
+    assert(html.includes('href="/privacy"') && html.includes('href="/terms"'));
+    assert(html.includes('https://discord.gg/nFFWzwCe55'));
   }
-  const home = renderApp(fixture('review'));
-  assert(home.includes('href="/privacy"') && home.includes('href="/terms"'));
-  assert(home.includes('https://discord.gg/nFFWzwCe55'), 'Footer links the support server');
+  const page = renderApp(fixture('review'));
+  assert(page.includes('href="/privacy"') && page.includes('href="/terms"'));
+  assert(page.includes('https://discord.gg/nFFWzwCe55'), 'Footer links the support server');
+});
+
+test('the site is English-only', () => {
+  const html = renderApp(fixture('review'));
+  assert.match(html, /<html lang="en">/);
+  assert(!html.includes('?hl=') && !html.includes('lang-switch'));
 });
