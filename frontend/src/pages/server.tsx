@@ -10,7 +10,7 @@ import { ServerAvatar, ServerBanner, OnlineCount, ServerBadges, VerifiedMark, Fa
 import { serverRules, sampleReviews, ratingDistribution, monthlyVotes, bannerStyle } from '@/lib/community';
 import { categoryLook } from '@/lib/categories';
 import { useI18n } from '@/lib/i18n';
-import { CopyButton } from '@/components/copy-button';
+import { ShareMenu } from '@/components/share-menu';
 import { isSampleServer, type Server, type User } from '@/types';
 
 function Gallery({ server }: { server: Server }) {
@@ -63,7 +63,7 @@ function VoteButton({ server, user, votes, remainingMs }: { server: Server; user
   return <form action={`${target}/vote`} method="POST" className="vote-form"><Button size="lg" variant="outline" type="submit" className="vote-button">{content}</Button></form>;
 }
 
-export function ServerPage({ server, message, vote, user, now }: { server: Server; message: string; vote?: { remainingMs: number }; user: User | null; now: number }) {
+export function ServerPage({ server, message, vote, user, now, shareUrl }: { server: Server; message: string; vote?: { remainingMs: number }; user: User | null; now: number; shareUrl?: string }) {
   const [rating, setRating] = useState(5);
   const today = new Date(now).toISOString().slice(0, 10);
   const sample = isSampleServer(server);
@@ -94,7 +94,7 @@ export function ServerPage({ server, message, vote, user, now }: { server: Serve
     </div><aside className="profile-sidebar">
       {(votes > 0 || !sample) && <div className="vote-card"><Trophy size={22} /><div><strong>{t('{n} votes this month', { n: num(votes) })}</strong><p>{sample ? t('Sample figure. Voting is off for sample listings.') : t('You can vote every 12 hours. Votes reset on the first day of each month.')}</p></div></div>}
       {server.hasLiveGiveaway && <div className="profile-giveaway"><Gift size={28} strokeWidth={1.3} /><Badge variant="outline">{sample ? t('SAMPLE GIVEAWAY') : t('GIVEAWAY LISTED')}</Badge><h3>{server.giveawayText || t('A little something to win.')}</h3><p>{sample ? t('Illustrative giveaway details.') : t('Visit the server for details and entry rules.')}</p><p className="meta-text">{sample ? t('This is sample data.') : t('Giveaways are listed by server managers.')}</p></div>}
-      <div className="profile-stats"><h3>{sample ? t('Sample statistics') : t('Around this server')}</h3><div><Users size={16} /><span>{t('Members')}</span><strong>{num(server.memberCount)}</strong></div><div><MousePointer2 size={16} /><span>{t('Invite clicks')}</span><strong>{num(server.totalJoins)}</strong></div><div><MousePointer2 size={16} /><span>{t('Clicks today')}</span><strong>{num(server.dailyJoins?.[today])}</strong></div><div><Clock3 size={16} /><span>{t('Total pushes')}</span><strong>{num(server.bumpCount)}</strong></div><Separator /><p className="meta-text">{sample ? t('Illustrative values, excluded from live platform statistics.') : t('Invite clicks measure visits to the invite link, not confirmed joins.')}</p><CopyButton label={t('Share this community')} /></div>
+      <div className="profile-stats"><h3>{sample ? t('Sample statistics') : t('Around this server')}</h3><div><Users size={16} /><span>{t('Members')}</span><strong>{num(server.memberCount)}</strong></div><div><MousePointer2 size={16} /><span>{t('Invite clicks')}</span><strong>{num(server.totalJoins)}</strong></div><div><MousePointer2 size={16} /><span>{t('Clicks today')}</span><strong>{num(server.dailyJoins?.[today])}</strong></div><div><Clock3 size={16} /><span>{t('Total pushes')}</span><strong>{num(server.bumpCount)}</strong></div><Separator /><p className="meta-text">{sample ? t('Illustrative values, excluded from live platform statistics.') : t('Invite clicks measure visits to the invite link, not confirmed joins.')}</p><ShareMenu url={shareUrl || `/server/${encodeURIComponent(server.id)}`} title={server.name} /></div>
       <SharePreview server={server} />
     </aside></div>
   </div>;

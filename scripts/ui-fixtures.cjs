@@ -27,7 +27,7 @@ function fixture(name) {
     managed: { page: 'dashboard', props: dashboard },
     picker: { page: 'dashboard', props: { ...dashboard, guilds: [{ ...guild, listed: null }], viewMode: 'add' } },
     connect: { page: 'dashboard', props: { ...dashboard, selectedGuild: { ...guild, botInGuild: false } } },
-    review: { page: 'server', props: { server, message: '' } },
+    review: { page: 'server', props: { server, message: '', shareUrl: `http://localhost:3000/server/${server.id}` } },
     published: { page: 'published', props: { server, siteUrl: 'http://localhost:3001', botInGuild: true, addBotUrl: guild.addBotUrl } },
   };
   return { ...base, view: views[name] || views.editor };

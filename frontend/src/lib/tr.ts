@@ -62,6 +62,7 @@ export const tr: Record<string, string> = {
   'Illustrative values, excluded from live platform statistics.': 'Temsili değerlerdir, canlı platform istatistiklerine dahil edilmez.',
   'Invite clicks measure visits to the invite link, not confirmed joins.': 'Davet tıklamaları davet linkine yapılan ziyaretleri ölçer, kesin katılımları değil.',
   'Share this community': 'Bu topluluğu paylaş', 'Copy link': 'Linki kopyala', 'Copied!': 'Kopyalandı!',
+  'Come hang out with us on {name}': '{name} sunucusunda bize katıl', 'Paste the link into any Discord chat to show its preview card.': 'Linki herhangi bir Discord sohbetine yapıştır, önizleme kartı görünsün.', 'More…': 'Diğer…',
   'Couldn’t copy. Select the page address to share it.': 'Kopyalanamadı. Paylaşmak için sayfa adresini seç.',
 
   // Dashboard and editor
