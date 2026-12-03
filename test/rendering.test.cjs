@@ -15,9 +15,10 @@ test('every authenticated screen renders without Discord or database access', ()
 test('editor and review preserve backend form contracts', () => {
   const editor = renderApp(fixture('editor'));
   assert.match(editor, /action="\/dashboard\/save"/);
-  for (const name of ['id', 'tags', 'description', 'inviteUrl', 'giveawayText', 'language', 'category']) {
+  for (const name of ['id', 'tags', 'description', 'giveawayText', 'language', 'category']) {
     assert(editor.includes(`name="${name}"`), `Missing field: ${name}`);
   }
+  assert(!editor.includes('name="inviteUrl"'), 'The bot creates the invite, so the form has no invite field');
   const review = renderApp(fixture('review'));
   assert.match(review, /name="rating"/);
   assert.match(review, /name="comment"/);

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Search, X, ChevronDown, SlidersHorizontal, TrendingUp, Info, Trophy, Heart, History, ArrowRight } from 'lucide-react';
+import { Search, X, ChevronDown, SlidersHorizontal, TrendingUp, Info, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ServerCard, EmptyState, ServerAvatar, OnlineCount } from '@/components/server-card';
 import { useI18n } from '@/lib/i18n';
-import { recentlyPushed, risingServers, weeklyClicks, monthlyLeaders, leaderRank } from '@/lib/community';
-import { categoryLook, CategoryIcon, featuredCategories } from '@/lib/categories';
-import { categories, languages, isSampleServer, type HomeData, type Server } from '@/types';
+import { risingServers, weeklyClicks, leaderRank } from '@/lib/community';
+import { categoryLook, CategoryIcon } from '@/lib/categories';
+import { languages, isSampleServer, type HomeData, type Server } from '@/types';
 import { directoryUrl, type BrowseState } from '@/lib/discovery';
 
 const interests = ['gaming', 'community', 'anime', 'music', 'coding', 'art', 'study', 'chill', 'j4j', 'giveaways', 'nitro', 'roblox', 'minecraft', 'valorant', 'movies', 'memes', 'friends', 'roleplay'];
@@ -22,50 +22,11 @@ const sizeLabels: Record<string, string> = { all: 'Any size', small: 'Under 500 
 const activityLabels: Record<string, string> = { all: 'Any activity', day: 'Pushed in the last 24 hours', week: 'Pushed this week' };
 const sortLabels: Record<string, string> = { bumped: 'Recently pushed', rated: 'Top rated', members: 'Most members', joins: 'Most clicked' };
 
-function LiveStrip({ servers, now }: { servers: Server[]; now: number }) {
-  const { t, ago } = useI18n();
-  const recent = recentlyPushed(servers);
-  if (!recent.length) return null;
-  const items = recent.map(server => <a key={server.id} href={`/server/${encodeURIComponent(server.id)}`} className="live-item"><ServerAvatar server={server} /><span>{server.name}</span><time>{ago(server.lastBumpedAt, now)}</time></a>);
-  return <section className="live-strip" aria-label={t('Recently pushed servers')}>
-    <span className="live-label"><span className="live-pulse" />{t('Just pushed')}</span>
-    <div className="live-track"><div className="live-row">{items}</div><div className="live-row" aria-hidden="true">{items}</div></div>
-  </section>;
-}
-
 function PersonalRows() {
   const { t } = useI18n();
   // Filled in the browser from saved favorites and recently viewed servers; hidden until there is something to show.
   return <section className="personal-rows" data-personal hidden>
     <div className="personal-row" data-list="fav" hidden><h2><Heart size={16} />{t('Your favorites')}</h2><div className="personal-items" /></div>
-    <div className="personal-row" data-list="recent" hidden><h2><History size={16} />{t('Recently viewed')}</h2><div className="personal-items" /></div>
-  </section>;
-}
-
-function LeaderboardSection({ servers }: { servers: Server[] }) {
-  const { t, num, label } = useI18n();
-  const leaders = monthlyLeaders(servers);
-  if (leaders.length < 3) return null;
-  const order = [leaders[1], leaders[0], leaders[2]];
-  return <section className="leaderboard-section" aria-labelledby="leaderboard-title">
-    <div className="rising-heading"><Trophy size={20} /><h2 id="leaderboard-title">{t('Most voted this month')}</h2></div>
-    <ol className="podium">{order.map(entry => { const rank = leaders.indexOf(entry) + 1; return <li key={entry.server.id} className={`podium-step rank-${rank}`}>
-      <a href={`/server/${encodeURIComponent(entry.server.id)}`}><ServerAvatar server={entry.server} size="large" rank={rank} /><strong>{entry.server.name}</strong><span className="meta-text">{label(entry.server.category || 'Community')}</span><span className="podium-votes">{t('{n} votes', { n: num(entry.votes) })}</span></a>
-      <span className="podium-base" aria-hidden="true">{rank}</span>
-    </li>; })}</ol>
-    <p className="podium-note">{t('Votes reset on the first day of each month. Winners keep a special frame for the month.')}</p>
-  </section>;
-}
-
-function CategoryTiles({ data }: { data: HomeData }) {
-  const { t, label } = useI18n();
-  const counts = new Map<string, number>();
-  for (const server of data.servers) counts.set(server.category || 'Community', (counts.get(server.category || 'Community') || 0) + 1);
-  return <section className="category-section" aria-labelledby="category-title">
-    <div className="rising-heading"><h2 id="category-title">{t('Browse by category')}</h2></div>
-    <div className="category-grid">{featuredCategories.map(category => <a key={category} className="category-tile" style={{ '--cat': categoryLook(category).color } as Record<string, string>} href={directoryUrl({}, { category })}>
-      <span className="category-icon"><CategoryIcon category={category} size={22} /></span><strong>{label(category)}</strong><small>{t('{n} servers', { n: counts.get(category) || 0 })}</small><ArrowRight size={16} className="category-arrow" />
-    </a>)}</div>
   </section>;
 }
 
@@ -148,11 +109,8 @@ export function HomePage({ data, now }: { data: HomeData; now: number }) {
       </div>
     </div>
 
-    <LiveStrip servers={data.servers} now={now} />
     <PersonalRows />
     {!filtered && <RisingSection servers={data.servers} now={now} />}
-    {!filtered && <LeaderboardSection servers={data.servers} />}
-    {!filtered && <CategoryTiles data={data} />}
     {data.category !== 'all' && <CategoryHeader data={data} />}
 
     <section id="directory" className="directory-section" aria-labelledby="directory-title">
@@ -166,10 +124,7 @@ export function HomePage({ data, now }: { data: HomeData; now: number }) {
           <SelectTrigger id="discovery-language" aria-label={t('Filter by language')}><SelectValue>{data.language === 'all' ? t('All languages') : label(data.language)}</SelectValue></SelectTrigger>
           <SelectContent><SelectItem value="all">{t('All languages')}</SelectItem>{languages.map(language => <SelectItem value={language} key={language}>{label(language)}</SelectItem>)}</SelectContent>
         </Select></div>
-        <div className="rail-field"><label htmlFor="discovery-category">{t('Category')}</label><Select value={data.category || 'all'} onValueChange={value => window.location.assign(url({ category: value }))}>
-          <SelectTrigger id="discovery-category" aria-label={t('Filter by category')}><SelectValue>{data.category === 'all' ? t('All categories') : label(data.category)}</SelectValue></SelectTrigger>
-          <SelectContent><SelectItem value="all">{t('All categories')}</SelectItem>{categories.map(category => <SelectItem value={category} key={category}>{label(category)}</SelectItem>)}</SelectContent>
-        </Select></div>
+
         <div className="rail-field"><label htmlFor="discovery-size">{t('Members')}</label><Select value={size} onValueChange={value => window.location.assign(url({ size: value }))}>
           <SelectTrigger id="discovery-size" aria-label={t('Filter by member count')}><SelectValue>{t(sizeLabels[size] || sizeLabels.all)}</SelectValue></SelectTrigger>
           <SelectContent>{Object.entries(sizeLabels).map(([value, text]) => <SelectItem key={value} value={value}>{t(text)}</SelectItem>)}</SelectContent>

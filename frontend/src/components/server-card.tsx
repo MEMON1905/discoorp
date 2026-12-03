@@ -68,7 +68,7 @@ export function ServerCard({ server, now, preview = false, headingLevel = 3, bro
       {!!server.reviewCount && <span className="rating"><Star size={13} fill="currentColor" /> {server.rating} <span>({server.reviewCount})</span></span>}
     </div>
     <div className="server-card-bottom"><span className="meta-text">{sample ? t('Preview only') : preview ? t('Listing preview') : t('Pushed {time}', { time: ago(server.lastBumpedAt, now) })}</span>
-      {preview ? <Button size="sm" type="button" disabled>{t('Join server')}</Button> : sample ? <Button size="sm" variant="outline" asChild><a href={url} aria-label={t('Preview {name}', { name: server.name })}>{t('Preview listing')}</a></Button> : <Button size="sm" asChild><a href={`/join/${encodeURIComponent(server.id)}`} aria-label={t('Join {name}', { name: server.name })} target="_blank" rel="noopener">{t('Join server')}</a></Button>}
+      {preview ? <Button size="sm" type="button" disabled>{t('Join server')}</Button> : sample ? <Button size="sm" asChild><a href={url} title={t('Preview listing')} aria-label={t('Preview {name}', { name: server.name })}>{t('Join server')}</a></Button> : <Button size="sm" asChild><a href={`/join/${encodeURIComponent(server.id)}`} aria-label={t('Join {name}', { name: server.name })} target="_blank" rel="noopener">{t('Join server')}</a></Button>}
     </div>
   </article>;
 }

@@ -104,7 +104,7 @@ function startWebServer() {
   // Search engines: robots.txt and a sitemap of public pages.
   app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /dashboard\nDisallow: /auth/\nSitemap: ${siteUrl}/sitemap.xml\n`));
   app.get('/sitemap.xml', (req, res) => {
-    const urls = ['/', '/?giveaways=1', ...store.listServers({ sort: 'bumped' }).filter(s => !s.id.startsWith('demo-')).map(s => `/server/${encodeURIComponent(s.id)}`)];
+    const urls = ['/', '/?giveaways=1', '/leaderboard', ...store.listServers({ sort: 'bumped' }).filter(s => !s.id.startsWith('demo-')).map(s => `/server/${encodeURIComponent(s.id)}`)];
     res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${siteUrl}${u.replace(/&/g, '&amp;')}</loc></url>`).join('')}</urlset>`);
   });
 
@@ -144,6 +144,17 @@ function startWebServer() {
         view,
       })
     );
+  });
+
+  // Monthly vote leaderboard
+  app.get('/leaderboard', (req, res) => {
+    const servers = store.listServers({ sort: 'bumped' });
+    res.send(renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
+      title: 'Leaderboard — DISCOORP',
+      user: req.user,
+      botInviteUrl: getBotInviteUrl(),
+      view: { page: 'leaderboard', props: { servers } },
+    }));
   });
 
   // SEO Tag Pages (/tag/j4j, /tag/giveaways, etc.)
@@ -354,7 +365,6 @@ function startWebServer() {
     const language = (req.body.language || 'English').toString().trim();
     const tags = sanitizeTags(req.body.tags);
     const giveawayText = (req.body.giveawayText || '').toString().trim().slice(0, 40);
-    let inviteUrl = (req.body.inviteUrl || '').toString().trim();
 
     if (tags.length === 0) {
       res.redirect(`/dashboard?guild=${encodeURIComponent(id)}&msg=Please+add+at+least+1+valid+tag+(2-20+letters/numbers).`);
@@ -379,12 +389,12 @@ function startWebServer() {
       if (fetchedMeta) liveMeta = { ...liveMeta, ...fetchedMeta };
     }
 
-    if (!inviteUrl && liveMeta.inviteUrl) {
-      inviteUrl = liveMeta.inviteUrl;
-    }
+    // The bot always creates the invite; owners no longer paste their own link.
+    const previous = store.getServer(id);
+    const inviteUrl = liveMeta.inviteUrl || (previous && isSafeDiscordInvite(previous.inviteUrl) ? previous.inviteUrl : null);
 
     if (!inviteUrl || !isSafeDiscordInvite(inviteUrl)) {
-      res.redirect(`/dashboard?guild=${encodeURIComponent(id)}&msg=Please+add+the+Discoorp+Bot+or+enter+a+valid+Discord+invite+link.`);
+      res.redirect(`/dashboard?guild=${encodeURIComponent(id)}&msg=The+Discoorp+Bot+could+not+create+an+invite.+Give+it+the+Create+Invite+permission+and+try+again.`);
       return;
     }
 

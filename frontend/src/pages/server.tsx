@@ -53,7 +53,7 @@ export function ServerPage({ server, message, user, now }: { server: Server; mes
   const reviews = server.reviews?.length ? server.reviews : sampleReviews(server, now);
   const average = reviews.length ? Math.round(reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length * 10) / 10 : 0;
   const votes = monthlyVotes(server);
-  const joinButton = sample ? <Button size="lg" disabled>{t('Sample listing')}</Button> : <Button size="lg" asChild><a href={`/join/${encodeURIComponent(server.id)}`} target="_blank" rel="noopener">{t('Join this server')}</a></Button>;
+  const joinButton = sample ? <Button size="lg" type="button" aria-disabled="true" className="join-sample" title={t('Sample listing')}>{t('Join this server')}</Button> : <Button size="lg" asChild><a href={`/join/${encodeURIComponent(server.id)}`} target="_blank" rel="noopener">{t('Join this server')}</a></Button>;
   return <div className="inner-page" data-viewed={server.id} data-viewed-name={server.name} data-viewed-icon={server.iconUrl || ''}>
     <a className="back-link" href="/">{t('Back to the directory')}</a>
     {sample && <div className="notice sample-notice"><strong>{t('Sample community')}</strong><p>{t('This is an illustrative listing. Member counts, reviews and giveaway details are sample data. Joining and reviewing are unavailable.')}</p></div>}

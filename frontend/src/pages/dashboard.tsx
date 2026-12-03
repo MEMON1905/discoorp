@@ -36,22 +36,21 @@ function ServerEditor({ guild, ownerId, now, message }: { guild: Guild; ownerId:
   const [tags, setTags] = useState<string[]>(existing?.tags || []);
   const [tagInput, setTagInput] = useState('');
   const [error, setError] = useState('');
-  const [inviteUrl, setInviteUrl] = useState(existing?.inviteUrl || '');
   const [draftReady, setDraftReady] = useState(false);
   const [draftStored, setDraftStored] = useState(false);
   const [draftRecovered, setDraftRecovered] = useState(false);
   const draftKey = `discoorp-listing-draft:${ownerId}:${guild.id}`;
-  const baseline = JSON.stringify([existing?.description || '', existing?.language || 'English', existing?.category || 'Community', existing?.giveawayText || '', existing?.inviteUrl || '', existing?.tags || []]);
+  const baseline = JSON.stringify([existing?.description || '', existing?.language || 'English', existing?.category || 'Community', existing?.giveawayText || '', existing?.tags || []]);
   const submitting = useRef(false);
-  const dirty = description !== (existing?.description || '') || language !== (existing?.language || 'English') || category !== (existing?.category || 'Community') || giveaway !== (existing?.giveawayText || '') || inviteUrl !== (existing?.inviteUrl || '') || JSON.stringify(tags) !== JSON.stringify(existing?.tags || []) || Boolean(tagInput);
+  const dirty = description !== (existing?.description || '') || language !== (existing?.language || 'English') || category !== (existing?.category || 'Community') || giveaway !== (existing?.giveawayText || '') || JSON.stringify(tags) !== JSON.stringify(existing?.tags || []) || Boolean(tagInput);
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(draftKey);
       if (saved) {
         const draft = JSON.parse(saved);
-        if (draft.baseline === baseline && typeof draft.description === 'string' && draft.description.length <= 1200 && languages.includes(draft.language) && categories.includes(draft.category) && typeof draft.giveaway === 'string' && draft.giveaway.length <= 40 && typeof draft.inviteUrl === 'string' && draft.inviteUrl.length <= 2000 && Array.isArray(draft.tags) && draft.tags.length <= 5 && draft.tags.every((tag: unknown) => typeof tag === 'string' && tag.length <= 20) && typeof draft.tagInput === 'string') {
+        if (draft.baseline === baseline && typeof draft.description === 'string' && draft.description.length <= 1200 && languages.includes(draft.language) && categories.includes(draft.category) && typeof draft.giveaway === 'string' && draft.giveaway.length <= 40 && Array.isArray(draft.tags) && draft.tags.length <= 5 && draft.tags.every((tag: unknown) => typeof tag === 'string' && tag.length <= 20) && typeof draft.tagInput === 'string') {
           setDescription(draft.description); setLanguage(draft.language); setCategory(draft.category);
-          setGiveaway(draft.giveaway); setInviteUrl(draft.inviteUrl); setTags(draft.tags); setTagInput(draft.tagInput);
+          setGiveaway(draft.giveaway); setTags(draft.tags); setTagInput(draft.tagInput);
           setDraftRecovered(true);
         }
       }
@@ -61,11 +60,11 @@ function ServerEditor({ guild, ownerId, now, message }: { guild: Guild; ownerId:
   useEffect(() => {
     if (!draftReady) return;
     try {
-      if (dirty) sessionStorage.setItem(draftKey, JSON.stringify({ baseline, description, language, category, giveaway, inviteUrl, tags, tagInput }));
+      if (dirty) sessionStorage.setItem(draftKey, JSON.stringify({ baseline, description, language, category, giveaway, tags, tagInput }));
       else sessionStorage.removeItem(draftKey);
       setDraftStored(dirty);
     } catch { setDraftStored(false); }
-  }, [draftReady, dirty, draftKey, baseline, description, language, category, giveaway, inviteUrl, tags, tagInput]);
+  }, [draftReady, dirty, draftKey, baseline, description, language, category, giveaway, tags, tagInput]);
   useEffect(() => {
     if (!dirty) return;
     function warnBeforeLeaving(event: BeforeUnloadEvent) {
@@ -92,12 +91,11 @@ function ServerEditor({ guild, ownerId, now, message }: { guild: Guild; ownerId:
   }
   const { t, label } = useI18n();
   const preview = { ...existing, id: guild.id, name: guild.name, iconUrl: guild.iconUrl, description, tags, language, category, memberCount: guild.liveMembers || existing?.memberCount, hasLiveGiveaway: Boolean(giveaway), giveawayText: giveaway };
-  if (!guild.botInGuild) return <div className="inner-page"><a className="back-link" href="/dashboard">{t('Back to my servers')}</a><section className="bot-required"><img src="/sad-logo.jpg" alt={t('Discoorp owl waiting for an invitation')} width="130" height="130" /><h1>{t('Let’s connect {name}.', { name: guild.name })}</h1><p>{t('Invite the Discoorp bot to sync your server’s name, icon and member count, and use')} <code>/up</code> {t('to keep your listing fresh.')}</p>{message && <div className="notice" role="status">{message}</div>}<div><Button size="lg" asChild><a href={guild.addBotUrl} target="_blank" rel="noopener">{t('Add Discoorp to Discord')}</a></Button><Button size="lg" asChild variant="outline"><a href={`/dashboard?guild=${encodeURIComponent(guild.id)}`}>{t('I’ve added the bot')}</a></Button></div></section></div>;
+  if (!guild.botInGuild) return <div className="inner-page"><a className="back-link" href="/dashboard">{t('Back to my servers')}</a><section className="bot-required"><img src="/sad-logo.jpg" alt={t('Discoorp owl waiting for an invitation')} width="130" height="130" /><h1>{t('Let’s connect {name}.', { name: guild.name })}</h1><p>{t('Add the Discoorp bot to your server first. It creates your invite link and syncs your server’s name, icon and member count. Use')} <code>/up</code> {t('to keep your listing fresh.')}</p>{message && <div className="notice" role="status">{message}</div>}<div><Button size="lg" asChild><a href={guild.addBotUrl} target="_blank" rel="noopener">{t('Add Discoorp to Discord')}</a></Button><Button size="lg" asChild variant="outline"><a href={`/dashboard?guild=${encodeURIComponent(guild.id)}`}>{t('I’ve added the bot')}</a></Button></div></section></div>;
   return <div className="inner-page editor-page"><a className="back-link" href="/dashboard">{t('Back to my servers')}</a><div className="section-title-row"><div><h1>{existing ? t('Make it your own.') : t('Introduce your community.')}</h1><p className="muted-text">{guild.name} <span className="connected-label"><Check size={13} />{t('Bot connected')}</span></p></div></div>{message && <div className="notice" role="status">{message}</div>}
-    <div className="editor-layout"><form action="/dashboard/save" method="POST" onSubmit={submit} className="editor-form"><input type="hidden" name="id" value={guild.id} /><div className="two-fields"><div className="field"><Label htmlFor="server-language">{t('Language')}</Label><Select name="language" value={language} onValueChange={setLanguage}><SelectTrigger id="server-language"><SelectValue /></SelectTrigger><SelectContent>{languages.map(v => <SelectItem key={v} value={v}>{label(v)}</SelectItem>)}</SelectContent></Select></div><div className="field"><Label htmlFor="server-category">{t('Category')}</Label><Select name="category" value={category} onValueChange={setCategory}><SelectTrigger id="server-category"><SelectValue /></SelectTrigger><SelectContent>{categories.map(v => <SelectItem key={v} value={v}>{label(v)}</SelectItem>)}</SelectContent></Select></div></div>
+    <div className="editor-layout"><form action="/dashboard/save" method="POST" onSubmit={submit} className="editor-form"><input type="hidden" name="id" value={guild.id} /><input type="hidden" name="category" value={category} /><div className="field"><Label htmlFor="server-language">{t('Language')}</Label><Select name="language" value={language} onValueChange={setLanguage}><SelectTrigger id="server-language"><SelectValue>{label(language)}</SelectValue></SelectTrigger><SelectContent>{languages.map(v => <SelectItem key={v} value={v}>{label(v)}</SelectItem>)}</SelectContent></Select></div>
       <div className="field"><Label htmlFor="server-tags">{t('A few shared interests')}</Label><p className="field-help">{t('Up to 5 tags. Press Enter or comma to add one.')}</p><input type="hidden" name="tags" defaultValue={tags.join(',')} /><div className="tag-editor">{tags.map(tag => <span key={tag}>#{tag}<button type="button" aria-label={t('Remove tag {tag}', { tag })} onClick={() => setTags(tags.filter(t => t !== tag))}><X size={12} /></button></span>)}<input id="server-tags" value={tagInput} aria-describedby={error ? 'tag-error' : undefined} aria-invalid={Boolean(error)} onChange={e => setTagInput(e.target.value)} onBlur={commitTags} placeholder={tags.length ? t('Add another…') : 'gaming, music, chill…'} onKeyDown={e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); commitTags(); } }} /></div>{error && <p id="tag-error" role="alert" className="field-error">{error}</p>}</div>
       <div className="field"><div className="field-label-row"><Label htmlFor="server-description">{t('Tell people about your server')}</Label><span>{description.length} / 1200</span></div><Textarea id="server-description" name="description" required maxLength={1200} rows={6} value={description} onChange={e => setDescription(e.target.value)} placeholder={t('What brings everyone together? What can a new member expect?')} /></div>
-      <div className="field"><Label htmlFor="server-invite">{t('Discord invite link')} <span className="optional">({t('optional')})</span></Label><Input id="server-invite" name="inviteUrl" type="url" value={inviteUrl} onChange={event => setInviteUrl(event.target.value)} placeholder="https://discord.gg/your-community" /><p className="field-help">{t('Leave this blank and the bot will try to create a permanent invite.')}</p></div>
       <div className="field"><Label htmlFor="server-giveaway">{t('Giveaway badge')} <span className="optional">({t('optional')})</span></Label><Input id="server-giveaway" name="giveawayText" maxLength={40} value={giveaway} onChange={e => setGiveaway(e.target.value)} placeholder={t('What’s up for grabs?')} /><p className="field-help">{t('Clear this field to remove the badge when the giveaway ends.')}</p></div><Button type="submit" size="lg">{existing ? t('Save your changes') : t('Publish your community')}</Button>
       {dirty && <p className="field-help" role="status">{draftStored ? draftRecovered ? t('Recovered your unsaved changes. Save them to update your listing.') : t('Draft kept in this tab. Save to update your listing.') : t('You have unsaved changes. Save them before leaving.')}</p>}
     </form><aside className="editor-preview"><p className="preview-heading">{t('Live listing preview')}</p><ServerCard server={preview} now={now} preview headingLevel={2} /><p className="field-help">{t('Your server’s name, icon and member count come from Discord.')}</p></aside></div>
