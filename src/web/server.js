@@ -60,6 +60,11 @@ function isSafeDiscordInvite(url) {
   }
 }
 
+// Only same-site server pages are allowed as a post-login destination.
+function isSafeReturnPath(value) {
+  return typeof value === 'string' && /^\/server\/[A-Za-z0-9_%-]+$/.test(value);
+}
+
 function startWebServer() {
   const app = express();
   const port = Number(process.env.PORT) || 3000;
@@ -148,7 +153,7 @@ function startWebServer() {
 
   // Monthly vote leaderboard
   app.get('/leaderboard', (req, res) => {
-    const servers = store.listServers({ sort: 'bumped' });
+    const servers = store.listServers({ sort: 'votes' });
     res.send(renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
       title: 'Leaderboard — DISCOORP',
       user: req.user,
@@ -217,9 +222,32 @@ function startWebServer() {
         image: /^https?:/.test(server.iconUrl || '') ? server.iconUrl : '/og-image.png',
         user: req.user,
         botInviteUrl: getBotInviteUrl(),
-        view: { page: 'server', props: { server, message: (req.query.msg || '').toString() } },
+        view: { page: 'server', props: {
+          server,
+          message: (req.query.msg || '').toString(),
+          vote: { remainingMs: req.user ? store.getVoteCooldown(server.id, req.user.id) : 0 },
+        } },
       })
     );
+  });
+
+  // Vote for a server (Discord login required; once every 12 hours per user, counted per month)
+  app.post('/server/:id/vote', (req, res) => {
+    const target = `/server/${encodeURIComponent(req.params.id)}`;
+    if (!req.user) {
+      res.redirect(`/auth/login?next=${encodeURIComponent(target)}`);
+      return;
+    }
+    const result = store.voteForServer(req.params.id, req.user.id);
+    if (result.ok) {
+      res.redirect(`${target}?msg=${encodeURIComponent('Thanks! Your vote has been counted.')}`);
+    } else if (result.error === 'COOLDOWN') {
+      res.redirect(`${target}?msg=${encodeURIComponent('You already voted for this server. You can vote again in 12 hours.')}`);
+    } else if (result.error === 'NOT_LISTED') {
+      res.redirect('/');
+    } else {
+      res.redirect(target);
+    }
   });
 
   // Submit 5-Star Rating & Review (Requires Discord Login)
@@ -454,6 +482,10 @@ function startWebServer() {
       res.redirect('/dashboard');
       return;
     }
+    const next = (req.query.next || '').toString();
+    if (isSafeReturnPath(next)) {
+      res.cookie('discoorp_next', next, { httpOnly: true, sameSite: 'lax', maxAge: 10 * 60 * 1000 });
+    }
     const redirectUri = `${siteUrl}/auth/callback`;
     const url =
       `https://discord.com/api/oauth2/authorize?client_id=${encodeURIComponent(process.env.CLIENT_ID)}` +
@@ -521,7 +553,9 @@ function startWebServer() {
         sameSite: 'lax',
         maxAge: 7 * 24 * 60 * 60 * 1000,
       });
-      res.redirect('/dashboard');
+      const next = req.cookies?.discoorp_next;
+      res.clearCookie('discoorp_next');
+      res.redirect(isSafeReturnPath(next) ? next : '/dashboard');
     } catch (err) {
       console.error('OAuth2 callback error:', err);
       res.redirect('/dashboard?msg=Login+error.+Please+try+again.');

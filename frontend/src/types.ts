@@ -24,7 +24,7 @@ export type DashboardData = {
 };
 export type View =
   | { page: 'home'; props: HomeData }
-  | { page: 'server'; props: { server: Server; message: string } }
+  | { page: 'server'; props: { server: Server; message: string; vote?: { remainingMs: number } } }
   | { page: 'dashboard'; props: DashboardData }
   | { page: 'published'; props: { server: Server; siteUrl: string; botInGuild: boolean; addBotUrl: string } }
   | { page: 'leaderboard'; props: { servers: Server[] } }

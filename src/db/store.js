@@ -4,12 +4,18 @@ const crypto = require('crypto');
 const { createSampleServers } = require('./sample-servers');
 
 const DATA_DIR = path.join(__dirname, '..', '..', 'data');
-const DB_PATH = path.join(DATA_DIR, 'discoorp.json');
+const DB_PATH = process.env.DISCOORP_DB_FILE || path.join(DATA_DIR, 'discoorp.json');
 
 const BUMP_COOLDOWN_MS = 2 * 60 * 60 * 1000; // 2 hours
+const VOTE_COOLDOWN_MS = 12 * 60 * 60 * 1000; // 12 hours per user per server
 
 function todayKey() {
   return new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+}
+
+// Votes are counted per calendar month (UTC), so the ranking starts over on the 1st.
+function monthKey(now = Date.now()) {
+  return new Date(now).toISOString().slice(0, 7); // YYYY-MM
 }
 
 function isSampleServer(server) {
@@ -59,12 +65,13 @@ function getDefaultData() {
       ...createSampleServers(now),
     },
     sessions: {},
+    votes: {},
   };
 }
 
 function ensureDb() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(path.dirname(DB_PATH))) {
+    fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   }
   if (!fs.existsSync(DB_PATH)) {
     fs.writeFileSync(DB_PATH, JSON.stringify(getDefaultData(), null, 2), 'utf8');
@@ -77,6 +84,7 @@ function loadDb() {
     const parsed = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
     if (!parsed.servers) parsed.servers = {};
     if (!parsed.sessions) parsed.sessions = {};
+    if (!parsed.votes) parsed.votes = {};
     return parsed;
   } catch {
     return getDefaultData();
@@ -121,7 +129,12 @@ function listServers({ search = '', tag = '', category = '', language = '', sort
     );
   }
 
-  if (sort === 'joins') {
+  // Real listings carry this month's vote count; sample listings keep their illustrative figure.
+  items = items.map((s) => withMonthlyVotes(s));
+
+  if (sort === 'votes') {
+    items.sort((a, b) => (b.monthlyVotes || 0) - (a.monthlyVotes || 0) || (b.lastBumpedAt || 0) - (a.lastBumpedAt || 0));
+  } else if (sort === 'joins') {
     items.sort((a, b) => (b.totalJoins || 0) - (a.totalJoins || 0));
   } else if (sort === 'members') {
     items.sort((a, b) => (b.memberCount || 0) - (a.memberCount || 0));
@@ -170,7 +183,42 @@ function addReview(serverId, { userId, username, rating, comment }) {
 
 function getServer(id) {
   const db = loadDb();
-  return db.servers[id] || null;
+  return db.servers[id] ? withMonthlyVotes(db.servers[id]) : null;
+}
+
+function withMonthlyVotes(server, now = Date.now()) {
+  if (isSampleServer(server)) return server;
+  return { ...server, monthlyVotes: (server.monthlyVoteCounts || {})[monthKey(now)] || 0 };
+}
+
+// Time left before this user can vote for this server again (0 when they can vote now).
+function getVoteCooldown(serverId, userId, now = Date.now()) {
+  if (!userId) return 0;
+  const db = loadDb();
+  const last = db.votes[serverId]?.[userId] || 0;
+  return Math.max(0, VOTE_COOLDOWN_MS - (now - last));
+}
+
+function voteForServer(serverId, userId, now = Date.now()) {
+  const db = loadDb();
+  const server = db.servers[serverId];
+  if (!server) return { ok: false, error: 'NOT_LISTED' };
+  if (isSampleServer(server)) return { ok: false, error: 'SAMPLE' };
+  if (!userId) return { ok: false, error: 'LOGIN_REQUIRED' };
+
+  if (!db.votes[serverId]) db.votes[serverId] = {};
+  const last = db.votes[serverId][userId] || 0;
+  if (now - last < VOTE_COOLDOWN_MS) {
+    return { ok: false, error: 'COOLDOWN', remainingMs: VOTE_COOLDOWN_MS - (now - last) };
+  }
+
+  db.votes[serverId][userId] = now;
+  if (!server.monthlyVoteCounts) server.monthlyVoteCounts = {};
+  const key = monthKey(now);
+  server.monthlyVoteCounts[key] = (server.monthlyVoteCounts[key] || 0) + 1;
+
+  saveDb(db);
+  return { ok: true, monthlyVotes: server.monthlyVoteCounts[key], server: withMonthlyVotes(server, now) };
 }
 
 function upsertServer(id, data) {
@@ -207,6 +255,7 @@ function deleteServer(id) {
   const db = loadDb();
   if (!db.servers[id]) return false;
   delete db.servers[id];
+  delete db.votes[id];
   saveDb(db);
   return true;
 }
@@ -301,7 +350,11 @@ function deleteSession(sid) {
 
 module.exports = {
   BUMP_COOLDOWN_MS,
+  VOTE_COOLDOWN_MS,
   todayKey,
+  monthKey,
+  voteForServer,
+  getVoteCooldown,
   listServers,
   getServer,
   upsertServer,
