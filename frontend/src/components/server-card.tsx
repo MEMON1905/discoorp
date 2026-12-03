@@ -1,36 +1,64 @@
-import { Gift, Star, Users, Hash } from 'lucide-react';
+import { Gift, Star, Users, Sparkles, Flame } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { Server } from '@/types';
-import { ago, number, isSampleServer } from '@/types';
+import { isSampleServer } from '@/types';
 import { directoryUrl, type BrowseState } from '@/lib/discovery';
+import { useI18n } from '@/lib/i18n';
+import { badges, bannerStyle, onlineCount, type BadgeKind } from '@/lib/community';
 
 export function ServerAvatar({ server, size = '' }: { server: Pick<Server, 'name' | 'iconUrl'>; size?: string }) {
   return server.iconUrl ? <img className={`server-avatar ${size}`} src={server.iconUrl} alt="" width="52" height="52" loading="lazy" />
     : <span className={`server-avatar ${size}`} aria-hidden="true">{server.name.trim().slice(0, 1).toUpperCase()}</span>;
 }
 
+export function ServerBanner({ server, className = '' }: { server: Pick<Server, 'id' | 'bannerUrl'>; className?: string }) {
+  return <div className={`server-banner ${server.bannerUrl ? 'has-image' : ''} ${className}`} style={bannerStyle(server)} aria-hidden="true" />;
+}
+
+export function OnlineCount({ server }: { server: Server }) {
+  const { t, num } = useI18n();
+  const online = onlineCount(server);
+  if (!online) return null;
+  return <span className="online-count"><span className="online-dot" />{t('{n} online', { n: num(online) })}</span>;
+}
+
+const badgeIcons: Record<BadgeKind, typeof Gift> = { giveaway: Gift, active: Flame, new: Sparkles };
+const badgeLabels: Record<BadgeKind, string> = { giveaway: 'Giveaway', active: 'Active', new: 'New' };
+
+export function ServerBadges({ server, now }: { server: Server; now: number }) {
+  const { t } = useI18n();
+  const list = badges(server, now);
+  if (!list.length) return null;
+  return <div className="server-badges">{list.map(kind => { const Icon = badgeIcons[kind]; return <span key={kind} className={`server-badge badge-${kind}`}><Icon size={11} strokeWidth={2.4} />{t(badgeLabels[kind])}</span>; })}</div>;
+}
+
 export function ServerCard({ server, now, preview = false, headingLevel = 3, browse }: { server: Server; now: number; preview?: boolean; headingLevel?: 2 | 3; browse?: BrowseState }) {
+  const { t, num, ago, label } = useI18n();
   const url = `/server/${encodeURIComponent(server.id)}`;
   const sample = isSampleServer(server);
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return <article className="server-card">
-    {sample && <p className="sample-label">Sample community <span>Illustrative listing and statistics</span></p>}
+    <ServerBanner server={server} />
+    {sample && <span className="sample-badge" title={t('Illustrative listing and statistics')}>{t('Sample community')}</span>}
     <div className="server-card-heading"><ServerAvatar server={server} />
       <div><Heading>{preview ? server.name : <a href={url}>{server.name}</a>}</Heading>
-        <p className="meta-text">{server.category || 'Community'} <span>·</span> {server.language || 'English'}</p></div>
+        <p className="meta-text">{label(server.category || 'Community')} <span>·</span> {label(server.language || 'English')}</p></div>
     </div>
-    {server.hasLiveGiveaway && <span className="giveaway-label"><Gift size={14} /> {sample ? 'Sample giveaway: ' : ''}{server.giveawayText || 'Giveaway listed'}</span>}
-    <p className="server-card-description">{server.description || 'This community hasn’t added a description yet.'}</p>
+    <ServerBadges server={server} now={now} />
+    {server.hasLiveGiveaway && <span className="giveaway-label"><Gift size={14} /> {sample ? t('Sample giveaway:') + ' ' : ''}{server.giveawayText || t('Giveaway listed')}</span>}
+    <p className="server-card-description">{server.description || t('This community hasn’t added a description yet.')}</p>
     <div className="server-tags">{server.tags.slice(0, 5).map(tag => preview ? <span key={tag}>#{tag}</span> : <a key={tag} href={directoryUrl(browse, { activeTag: tag })}>#{tag}</a>)}</div>
-    <div className="server-card-meta"><span><Users size={14} /> {sample ? 'Sample: ' : ''}{number(server.memberCount)} members</span>
-      {!!server.reviewCount && <span className="rating"><Star size={13} fill="currentColor" /> {sample ? 'Sample rating: ' : ''}{server.rating} <span>({server.reviewCount})</span></span>}
+    <div className="server-card-meta"><span><Users size={14} /> {t('{n} members', { n: num(server.memberCount) })}</span>
+      <OnlineCount server={server} />
+      {!!server.reviewCount && <span className="rating"><Star size={13} fill="currentColor" /> {server.rating} <span>({server.reviewCount})</span></span>}
     </div>
-    <div className="server-card-bottom"><span className="meta-text">{sample ? 'Preview only' : preview ? 'Listing preview' : `Pushed ${ago(server.lastBumpedAt, now)}`}</span>
-      {preview ? <Button size="sm" type="button" disabled>Join server</Button> : sample ? <Button size="sm" variant="outline" asChild><a href={url} aria-label={`Preview ${server.name}`}>Preview listing</a></Button> : <Button size="sm" asChild><a href={`/join/${encodeURIComponent(server.id)}`} aria-label={`Join ${server.name}`} target="_blank" rel="noopener">Join server</a></Button>}
+    <div className="server-card-bottom"><span className="meta-text">{sample ? t('Preview only') : preview ? t('Listing preview') : t('Pushed {time}', { time: ago(server.lastBumpedAt, now) })}</span>
+      {preview ? <Button size="sm" type="button" disabled>{t('Join server')}</Button> : sample ? <Button size="sm" variant="outline" asChild><a href={url} aria-label={t('Preview {name}', { name: server.name })}>{t('Preview listing')}</a></Button> : <Button size="sm" asChild><a href={`/join/${encodeURIComponent(server.id)}`} aria-label={t('Join {name}', { name: server.name })} target="_blank" rel="noopener">{t('Join server')}</a></Button>}
     </div>
   </article>;
 }
 
-export function EmptyState({ title = 'No servers found', detail = 'Try another interest or clear your filters to see more communities.' }: { title?: string; detail?: string }) {
-  return <div className="empty-state"><Hash size={36} strokeWidth={1} /><h3>{title}</h3><p>{detail}</p><Button variant="outline" asChild><a href="/">Browse all servers</a></Button></div>;
+export function EmptyState({ title, detail, mood = 'sad' }: { title?: string; detail?: string; mood?: 'sad' | 'happy' }) {
+  const { t } = useI18n();
+  return <div className="empty-state"><img className="mascot" src={mood === 'sad' ? '/sad-logo.jpg' : '/logo.png'} alt="" width="112" height="112" /><h3>{title || t('No servers found')}</h3><p>{detail || t('Try another interest or clear your filters to see more communities.')}</p><Button variant="outline" asChild><a href="/">{t('Browse all servers')}</a></Button></div>;
 }

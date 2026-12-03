@@ -66,6 +66,20 @@ function startWebServer() {
   app.use('/sample-logos', express.static(path.join(__dirname, '..', '..', 'public', 'sample-logos')));
   app.use('/assets', express.static(path.join(__dirname, '..', '..', 'dist', 'client', 'assets'), { maxAge: '1y', immutable: true }));
 
+  // Interface language: ?hl= sets a cookie; otherwise the cookie, then the browser's preference.
+  app.use((req, res, next) => {
+    const requested = (req.query.hl || '').toString();
+    if (requested === 'tr' || requested === 'en') {
+      res.cookie('discoorp_hl', requested, { maxAge: 365 * 24 * 60 * 60 * 1000, sameSite: 'lax', httpOnly: true });
+      res.locals.locale = requested;
+    } else if (req.cookies?.discoorp_hl === 'tr' || req.cookies?.discoorp_hl === 'en') {
+      res.locals.locale = req.cookies.discoorp_hl;
+    } else {
+      res.locals.locale = /^tr\b/i.test(req.get('accept-language') || '') ? 'tr' : 'en';
+    }
+    next();
+  });
+
   // Attach logged-in user from session cookie
   app.use((req, res, next) => {
     const sid = req.signedCookies?.discoorp_sid;
@@ -98,7 +112,7 @@ function startWebServer() {
     } };
 
     res.send(
-      renderApp({
+      renderApp({ locale: res.locals.locale,
         title: giveawaysOnly
           ? 'Live Giveaways — DISCOORP'
           : 'DISCOORP — Most Active Discord Servers',
@@ -135,7 +149,7 @@ function startWebServer() {
     } };
 
     res.send(
-      renderApp({
+      renderApp({ locale: res.locals.locale,
         title: `Best #${activeTag} Discord Servers — DISCOORP`,
         description: `Discover and join the most active #${activeTag} Discord servers on Discoorp.`,
         user: req.user,
@@ -150,7 +164,7 @@ function startWebServer() {
     const server = store.getServer(req.params.id);
     if (!server) {
       res.status(404).send(
-        renderApp({
+        renderApp({ locale: res.locals.locale,
           title: 'Server Not Found — DISCOORP',
           user: req.user,
           botInviteUrl: getBotInviteUrl(),
@@ -161,7 +175,7 @@ function startWebServer() {
     }
 
     res.send(
-      renderApp({
+      renderApp({ locale: res.locals.locale,
         title: `${server.name} — DISCOORP`,
         description: server.shortDescription || server.description,
         user: req.user,
@@ -260,7 +274,7 @@ function startWebServer() {
     const viewMode = (req.query.view || 'listed').toString();
 
     res.send(
-      renderApp({
+      renderApp({ locale: res.locals.locale,
         title: viewMode === 'add' ? 'Add New Server — DISCOORP' : 'My Servers — DISCOORP',
         user: req.user,
         botInviteUrl: getBotInviteUrl(),
@@ -384,7 +398,7 @@ function startWebServer() {
     const botInGuild = Boolean(bot && bot.guilds.cache.has(server.id));
 
     res.send(
-      renderApp({
+      renderApp({ locale: res.locals.locale,
         title: `${server.name} Published! — DISCOORP`,
         user: req.user,
         botInviteUrl: getBotInviteUrl(),
