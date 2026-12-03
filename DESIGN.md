@@ -24,19 +24,19 @@ colors:
   rating: "#f2c14e"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, Public Sans, sans-serif"
+    fontFamily: "Schibsted Grotesk, Public Sans, sans-serif"
     fontSize: "48px"
     fontWeight: 650
     lineHeight: 1.3
     letterSpacing: "-0.03em"
   headline:
-    fontFamily: "Bricolage Grotesque, Public Sans, sans-serif"
+    fontFamily: "Schibsted Grotesk, Public Sans, sans-serif"
     fontSize: "36px"
     fontWeight: 650
     lineHeight: 1.3
     letterSpacing: "-0.03em"
   title:
-    fontFamily: "Bricolage Grotesque, Public Sans, sans-serif"
+    fontFamily: "Schibsted Grotesk, Public Sans, sans-serif"
     fontSize: "25px"
     fontWeight: 650
     lineHeight: 1.3
@@ -129,7 +129,7 @@ components:
 >
 > - **Ground:** warm ink (`#14130f`) with a faint 24px dot grid, warm slate cards, paper-cream text. No glass, no gradients.
 > - **Accent:** one signal orange for primary actions, the active-nav underline and the hand-drawn scribble under the discovery heading. Primary buttons carry dark text and a 2px "ledge" that presses down on click. Selected interest pills are cream, not accent.
-> - **Type:** Bricolage Grotesque for headings and the wordmark, Public Sans for reading text, JetBrains Mono for tags, counts, metadata and `kbd`/`code`.
+> - **Type:** Schibsted Grotesk for headings and the wordmark, Public Sans for reading text, JetBrains Mono for tags, counts, metadata and `kbd`/`code`.
 > - **Depth:** content stays flat; hovered cards, menus, selects and dialogs use a hard offset shadow (`#0b0a08`) instead of soft blur. Dashed rules mark section breaks, sample notices and empty states.
 
 ## Overview

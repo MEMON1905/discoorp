@@ -2,8 +2,8 @@
 
 @font-face { font-family: "Public Sans"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("./assets/fonts/public-sans-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 @font-face { font-family: "Public Sans"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("./assets/fonts/public-sans-latin.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("./assets/fonts/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
-@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("./assets/fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Schibsted Grotesk"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("./assets/fonts/schibsted-grotesk-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Schibsted Grotesk"; font-style: normal; font-weight: 400 900; font-display: swap; src: url("./assets/fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("./assets/fonts/jetbrains-mono-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
 @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("./assets/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("./assets/fonts/jetbrains-mono-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
@@ -25,7 +25,7 @@
   --link:#ffa37f; --primary-hover:#ff835a; --primary-edge:#b8431f; --secondary:#2e2119; --muted:#25231e; --muted-foreground:#9a9384;
   --border:#2f2c26; --card:#1c1b17; --success:#8fd9a8; --success-bg:#1a2e22; --danger:#ff8b7a;
   --text-subtle:#c4bdae; --field-border:#3d3a32; --chip-border:#5a3a2a;
-  --font-display:"Bricolage Grotesque","Public Sans",sans-serif; --font-mono:"JetBrains Mono",ui-monospace,monospace;
+  --font-display:"Schibsted Grotesk","Public Sans",sans-serif; --font-mono:"JetBrains Mono",ui-monospace,monospace;
 }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; scroll-padding-top:100px; }
@@ -126,7 +126,7 @@ input::placeholder,textarea::placeholder { color:var(--muted-foreground); opacit
 .directory-controls,.directory-filters { display:flex; align-items:flex-end; gap:10px; }
 .directory-controls { flex-shrink:0; }
 .rail-field { display:flex; flex-direction:column; gap:5px; min-width:0; }
-.rail-field label { font-family:var(--font-mono); font-size:10.5px; text-transform:lowercase; color:var(--muted-foreground); }
+.rail-field label { font-size:12px; color:var(--muted-foreground); }
 .directory-controls [data-slot=select-trigger] { font-size:12px; min-height:38px; width:145px; }
 .directory-controls > [data-slot=select-trigger] { width:156px; }
 .mobile-filter-toggle { display:none; }
@@ -275,7 +275,7 @@ input::placeholder,textarea::placeholder { color:var(--muted-foreground); opacit
 .tag-editor input { flex:1; width:130px; min-width:100px; height:32px; border:0; outline:none; background:transparent; font-size:14px; }
 .tag-editor input:focus-visible { outline:none; }
 .editor-preview { position:sticky; top:104px; }
-.preview-heading { font-family:var(--font-mono); font-size:11.5px; font-weight:500; color:var(--muted-foreground); text-transform:lowercase; margin-bottom:15px; }
+.preview-heading { font-size:14px; font-weight:600; color:var(--text-subtle); margin-bottom:15px; }
 .editor-preview > .field-help { margin-top:16px; }
 .connected-label { display:inline-flex; align-items:center; gap:4px; font-size:12px; color:var(--success); margin-left:12px; }
 .bot-required { max-width:640px; margin-inline:auto; text-align:center; padding-block:16px; }
