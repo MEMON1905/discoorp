@@ -605,6 +605,7 @@ input::placeholder,textarea::placeholder { color:var(--muted-foreground); opacit
 .hero-actions .fav-button { position:static; width:46px; height:46px; background:var(--card); color:var(--foreground); border:1px solid var(--field-border); }
 .hero-actions .fav-button.is-on { background:#ff6b3d; color:#1a0d06; }
 .vote-button .vote-count { font-family:var(--font-mono); font-size:12px; padding:1px 6px; border-radius:4px; background:var(--muted); }
+.vote-form { display:contents; }
 
 .verified-mark { display:inline-flex; vertical-align:-2px; margin-left:6px; color:#5aa7e0; }
 .profile-hero h1 .verified-mark svg { width:26px; height:26px; }

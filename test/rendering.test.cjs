@@ -95,3 +95,24 @@ test('real server cards open their detail page, and a bare listing still renders
   assert.match(detail, /<h1[^>]*>Real Guild/);
   assert.match(detail, /href="\/join\/1234567890"/);
 });
+
+test('the vote button posts for signed-in users, asks guests to sign in and shows the wait on cooldown', () => {
+  const real = { ...server, id: '123456789012345678', monthlyVotes: 7 };
+  const page = fixture('review');
+  page.view.props.server = real;
+  page.view.props.vote = { remainingMs: 0 };
+  const open = renderApp(page);
+  assert(open.includes(`action="/server/${real.id}/vote"`));
+
+  page.view.props.vote = { remainingMs: 3 * 60 * 60 * 1000 + 5 * 60 * 1000 };
+  const waiting = renderApp({ ...page, locale: 'tr' });
+  assert(!waiting.includes(`/server/${real.id}/vote`));
+  assert.match(waiting, /3 sa 5 dk sonra tekrar/);
+
+  const guest = renderApp({ ...page, user: null });
+  assert(guest.includes(`/auth/login?next=${encodeURIComponent(`/server/${real.id}`)}`));
+
+  page.view.props.server = { ...server, id: 'demo-vote' };
+  const sample = renderApp({ ...page, user: page.user });
+  assert(!sample.includes('/server/demo-vote/vote'));
+});

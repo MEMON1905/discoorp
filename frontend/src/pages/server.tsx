@@ -45,7 +45,25 @@ function SharePreview({ server }: { server: Server }) {
   </div>;
 }
 
-export function ServerPage({ server, message, user, now }: { server: Server; message: string; user: User | null; now: number }) {
+// Hours and minutes until the next vote, e.g. "11 h 20 min" / "11 sa 20 dk".
+function waitText(ms: number, locale: string) {
+  const minutes = Math.max(1, Math.ceil(ms / 60000));
+  const h = Math.floor(minutes / 60), m = minutes % 60;
+  const [hu, mu] = locale === 'tr' ? ['sa', 'dk'] : ['h', 'min'];
+  return h ? `${h} ${hu}${m ? ` ${m} ${mu}` : ''}` : `${m} ${mu}`;
+}
+
+function VoteButton({ server, user, votes, remainingMs }: { server: Server; user: User | null; votes: number; remainingMs: number }) {
+  const { t, num, locale } = useI18n();
+  const content = <><ThumbsUp size={16} />{t('Vote')} <span className="vote-count">{num(votes)}</span></>;
+  if (isSampleServer(server)) return <Button size="lg" variant="outline" disabled className="vote-button">{content}</Button>;
+  const target = `/server/${encodeURIComponent(server.id)}`;
+  if (!user) return <Button size="lg" variant="outline" className="vote-button" asChild><a href={`/auth/login?next=${encodeURIComponent(target)}`} title={t('Sign in with Discord to vote')}>{content}</a></Button>;
+  if (remainingMs > 0) return <Button size="lg" variant="outline" disabled className="vote-button" title={t('You can vote again in {time}', { time: waitText(remainingMs, locale) })}><Clock3 size={16} />{t('Vote again in {time}', { time: waitText(remainingMs, locale) })} <span className="vote-count">{num(votes)}</span></Button>;
+  return <form action={`${target}/vote`} method="POST" className="vote-form"><Button size="lg" variant="outline" type="submit" className="vote-button">{content}</Button></form>;
+}
+
+export function ServerPage({ server, message, vote, user, now }: { server: Server; message: string; vote?: { remainingMs: number }; user: User | null; now: number }) {
   const [rating, setRating] = useState(5);
   const today = new Date(now).toISOString().slice(0, 10);
   const sample = isSampleServer(server);
@@ -57,10 +75,10 @@ export function ServerPage({ server, message, user, now }: { server: Server; mes
   return <div className="inner-page" data-viewed={server.id} data-viewed-name={server.name} data-viewed-icon={server.iconUrl || ''}>
     <a className="back-link" href="/">{t('Back to the directory')}</a>
     {sample && <div className="notice sample-notice"><strong>{t('Sample community')}</strong><p>{t('This is an illustrative listing. Member counts, reviews and giveaway details are sample data. Joining and reviewing are unavailable.')}</p></div>}
-    {message && <div className="notice" role="status">{message}</div>}
+    {message && <div className="notice" role="status">{t(message)}</div>}
     <ServerBanner server={server} className="profile-banner" />
     <section className="profile-hero"><div className="profile-identity"><ServerAvatar server={server} size="large" /><div><p className="profile-category">{label(server.category || 'Community')} · {label(server.language || 'English')}</p><h1>{server.name}<VerifiedMark server={server} /></h1><p className="profile-meta"><Users size={15} /> {t('{n} members', { n: num(server.memberCount) })} <OnlineCount server={server} /> <span>·</span> {t('Pushed {time}', { time: ago(server.lastBumpedAt, now) })}</p><ServerBadges server={server} now={now} /></div></div>
-      <div className="hero-actions"><FavoriteButton server={server} /><Button size="lg" variant="outline" disabled={sample} className="vote-button"><ThumbsUp size={16} />{t('Vote')} <span className="vote-count">{num(votes)}</span></Button>{joinButton}</div>
+      <div className="hero-actions"><FavoriteButton server={server} /><VoteButton server={server} user={user} votes={votes} remainingMs={vote?.remainingMs || 0} />{joinButton}</div>
     </section>
     <div className="mobile-join-bar"><ServerAvatar server={server} /><span><strong>{server.name}</strong><OnlineCount server={server} /></span>{joinButton}</div>
     <div className="profile-layout"><div>
@@ -74,7 +92,7 @@ export function ServerPage({ server, message, user, now }: { server: Server; mes
         <div className="review-list">{reviews.length ? reviews.map(review => <article className="review-entry" key={review.userId}><div className="review-entry-top"><div className="review-person"><span className="review-avatar">{review.username.charAt(0)}</span><strong>{review.username}</strong></div><span className="rating"><Star size={12} fill="currentColor" />{review.rating}<small>{ago(review.createdAt, now)}</small></span></div>{review.comment && <p>{sample ? t(review.comment) : review.comment}</p>}</article>) : <p className="muted-text">{t('No reviews yet. You could be the first.')}</p>}</div>
       </section>
     </div><aside className="profile-sidebar">
-      {votes > 0 && <div className="vote-card"><Trophy size={22} /><div><strong>{t('{n} votes this month', { n: num(votes) })}</strong><p>{sample ? t('Sample figure. Voting is off for sample listings.') : t('Vote once a day to help this server climb the monthly ranking.')}</p></div></div>}
+      {(votes > 0 || !sample) && <div className="vote-card"><Trophy size={22} /><div><strong>{t('{n} votes this month', { n: num(votes) })}</strong><p>{sample ? t('Sample figure. Voting is off for sample listings.') : t('You can vote every 12 hours. Votes reset on the first day of each month.')}</p></div></div>}
       {server.hasLiveGiveaway && <div className="profile-giveaway"><Gift size={28} strokeWidth={1.3} /><Badge variant="outline">{sample ? t('SAMPLE GIVEAWAY') : t('GIVEAWAY LISTED')}</Badge><h3>{server.giveawayText || t('A little something to win.')}</h3><p>{sample ? t('Illustrative giveaway details.') : t('Visit the server for details and entry rules.')}</p><p className="meta-text">{sample ? t('This is sample data.') : t('Giveaways are listed by server managers.')}</p></div>}
       <div className="profile-stats"><h3>{sample ? t('Sample statistics') : t('Around this server')}</h3><div><Users size={16} /><span>{t('Members')}</span><strong>{num(server.memberCount)}</strong></div><div><MousePointer2 size={16} /><span>{t('Invite clicks')}</span><strong>{num(server.totalJoins)}</strong></div><div><MousePointer2 size={16} /><span>{t('Clicks today')}</span><strong>{num(server.dailyJoins?.[today])}</strong></div><div><Clock3 size={16} /><span>{t('Total pushes')}</span><strong>{num(server.bumpCount)}</strong></div><Separator /><p className="meta-text">{sample ? t('Illustrative values, excluded from live platform statistics.') : t('Invite clicks measure visits to the invite link, not confirmed joins.')}</p><CopyButton label={t('Share this community')} /></div>
       <SharePreview server={server} />
