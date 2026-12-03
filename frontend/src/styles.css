@@ -736,3 +736,15 @@ input::placeholder,textarea::placeholder { color:var(--muted-foreground); opacit
 .leader-votes { font-family:var(--font-mono); font-size:13px; color:var(--primary); white-space:nowrap; }
 @media (max-width:640px) { .leader-list a { grid-template-columns:28px auto minmax(0,1fr) auto; } .leader-list .online-count { display:none; } }
 @media (prefers-reduced-motion:reduce) { .leader-list a:hover { transform:none; } }
+
+/* Share panel on the server page */
+.share-menu { margin-top:18px; }
+.share-menu > summary { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; list-style:none; height:40px; padding:0 16px; border:1px solid var(--field-border); border-radius:8px; background:var(--background); color:var(--foreground); font-weight:600; font-size:14px; }
+.share-menu > summary::-webkit-details-marker { display:none; }
+.share-menu > summary:hover { background:var(--muted); }
+.share-menu-panel { display:grid; gap:10px; margin-top:12px; }
+.share-menu-url { width:100%; min-width:0; height:36px; padding:0 10px; border:1px solid var(--field-border); border-radius:8px; background:var(--card); color:var(--foreground); font-family:var(--font-mono); font-size:12px; }
+.share-menu-panel .copy-control > button { width:100%; }
+.share-menu-links { display:flex; flex-wrap:wrap; gap:8px; }
+.share-menu-links > :is(a,button) { flex:1 1 auto; text-align:center; padding:7px 10px; border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--foreground); font-size:13px; font-weight:600; text-decoration:none; }
+.share-menu-links > :is(a,button):hover { border-color:var(--primary); }

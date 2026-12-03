@@ -224,6 +224,7 @@ function startWebServer() {
         botInviteUrl: getBotInviteUrl(),
         view: { page: 'server', props: {
           server,
+          shareUrl: `${siteUrl}/server/${encodeURIComponent(server.id)}`,
           message: (req.query.msg || '').toString(),
           vote: { remainingMs: req.user ? store.getVoteCooldown(server.id, req.user.id) : 0 },
         } },

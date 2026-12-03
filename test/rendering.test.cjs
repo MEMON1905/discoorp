@@ -116,3 +116,13 @@ test('the vote button posts for signed-in users, asks guests to sign in and show
   const sample = renderApp({ ...page, user: page.user });
   assert(!sample.includes('/server/demo-vote/vote'));
 });
+
+test('server page share menu links to the server page, not a blank target', () => {
+  const html = renderApp(fixture('review'));
+  const url = `http://localhost:3000/server/${server.id}`;
+  assert.match(html, /<details class="share-menu">/);
+  assert(html.includes(`value="${url}"`), 'Share panel shows the absolute server link');
+  assert(html.includes(`https://x.com/intent/post?text=`) && html.includes(encodeURIComponent(url)), 'X link carries the server link');
+  assert(html.includes('https://wa.me/?text='), 'WhatsApp link present');
+  assert(!/href=""|href="#"|href="about:blank"/.test(html.split('share-menu')[1] || ''), 'No empty share links');
+});
