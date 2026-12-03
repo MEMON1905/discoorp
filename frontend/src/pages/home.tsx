@@ -40,7 +40,7 @@ export function HomePage({ data, now }: { data: HomeData; now: number }) {
 
   return <div className="home-page discovery-layout">
     <div className="discovery-heading">
-      <h1>Discover Discord communities.</h1>
+      <h1>Discover Discord <span className="scribble">communities</span>.</h1>
       <p>Find people who share your interests. Make yourself at home.</p>
     </div>
     <form action={(data.activeTag ? '/tag/' + encodeURIComponent(data.activeTag) : '/') + '#directory'} method="GET" className="discovery-search">

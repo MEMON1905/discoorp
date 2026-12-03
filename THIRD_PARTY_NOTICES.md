@@ -5,6 +5,7 @@
 - shadcn/ui: https://github.com/shadcn-ui/ui — UI primitives installed with the official CLI. MIT.
 - Impeccable: https://github.com/pbakaus/impeccable — design guidance and source audit reference; its runtime is not included in the application.
 - Public Sans is self-hosted from Google Fonts / the Public Sans project (https://github.com/uswds/public-sans). Copyright 2015 The Public Sans Project Authors. SIL Open Font License 1.1; the complete license is included at frontend/src/assets/fonts/OFL-Public-Sans.txt.
+- Bricolage Grotesque (https://github.com/ateliertriay/bricolage) and JetBrains Mono (https://github.com/JetBrains/JetBrainsMono) are self-hosted from their Fontsource builds. SIL Open Font License 1.1; full licenses at frontend/src/assets/fonts/OFL-Bricolage-Grotesque.txt and frontend/src/assets/fonts/OFL-JetBrains-Mono.txt.
 - The previously used Outfit and DM Sans Fontsource packages remain installed but are no longer imported by the interface. Their license notices remain in the corresponding packages.
 
 ## MIT License
