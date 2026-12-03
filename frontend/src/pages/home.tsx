@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Search, X, ChevronDown, SlidersHorizontal, TrendingUp, Info, Trophy, Heart, History } from 'lucide-react';
+import { Search, X, ChevronDown, SlidersHorizontal, TrendingUp, Info, Trophy, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ServerCard, EmptyState, ServerAvatar, OnlineCount } from '@/components/server-card';
 import { useI18n } from '@/lib/i18n';
-import { recentlyPushed, risingServers, weeklyClicks, monthlyLeaders, leaderRank } from '@/lib/community';
+import { risingServers, weeklyClicks, monthlyLeaders, leaderRank } from '@/lib/community';
 import { categoryLook, CategoryIcon } from '@/lib/categories';
 import { categories, languages, isSampleServer, type HomeData, type Server } from '@/types';
 import { directoryUrl, type BrowseState } from '@/lib/discovery';
@@ -22,23 +22,11 @@ const sizeLabels: Record<string, string> = { all: 'Any size', small: 'Under 500 
 const activityLabels: Record<string, string> = { all: 'Any activity', day: 'Pushed in the last 24 hours', week: 'Pushed this week' };
 const sortLabels: Record<string, string> = { bumped: 'Recently pushed', rated: 'Top rated', members: 'Most members', joins: 'Most clicked' };
 
-function LiveStrip({ servers, now }: { servers: Server[]; now: number }) {
-  const { t, ago } = useI18n();
-  const recent = recentlyPushed(servers);
-  if (!recent.length) return null;
-  const items = recent.map(server => <a key={server.id} href={`/server/${encodeURIComponent(server.id)}`} className="live-item"><ServerAvatar server={server} /><span>{server.name}</span><time>{ago(server.lastBumpedAt, now)}</time></a>);
-  return <section className="live-strip" aria-label={t('Recently pushed servers')}>
-    <span className="live-label"><span className="live-pulse" />{t('Just pushed')}</span>
-    <div className="live-track"><div className="live-row">{items}</div><div className="live-row" aria-hidden="true">{items}</div></div>
-  </section>;
-}
-
 function PersonalRows() {
   const { t } = useI18n();
   // Filled in the browser from saved favorites and recently viewed servers; hidden until there is something to show.
   return <section className="personal-rows" data-personal hidden>
     <div className="personal-row" data-list="fav" hidden><h2><Heart size={16} />{t('Your favorites')}</h2><div className="personal-items" /></div>
-    <div className="personal-row" data-list="recent" hidden><h2><History size={16} />{t('Recently viewed')}</h2><div className="personal-items" /></div>
   </section>;
 }
 
@@ -136,7 +124,6 @@ export function HomePage({ data, now }: { data: HomeData; now: number }) {
       </div>
     </div>
 
-    <LiveStrip servers={data.servers} now={now} />
     <PersonalRows />
     {!filtered && <RisingSection servers={data.servers} now={now} />}
     {!filtered && <LeaderboardSection servers={data.servers} />}
