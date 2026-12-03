@@ -6,7 +6,6 @@ const {
   GatewayIntentBits,
   SlashCommandBuilder,
   PermissionFlagsBits,
-  EmbedBuilder,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
@@ -14,10 +13,7 @@ const {
   ActivityType,
 } = require('discord.js');
 const store = require('../db/store');
-
-const MINT = 0x2dd4bf;
-const AMBER = 0xf5b942;
-const CORAL = 0xff5c7c;
+const embeds = require('./embeds');
 
 const bumpReminderTimers = new Map();
 
@@ -128,19 +124,10 @@ function startBot() {
       if (interaction.commandName === 'up') {
         const existing = store.getServer(guild.id);
 
-        // Case A: Server not listed on Discoorp yet -> Sad Owl Embed + Dashboard button
+        // Case A: not listed yet -> sad owl + dashboard button
         if (!existing) {
           const files = [];
-          const embed = new EmbedBuilder()
-            .setColor(CORAL)
-            .setTitle('This Server Isn’t Listed on Discoorp Yet!')
-            .setDescription(
-              [
-                `Add **${guild.name}** on your Discoorp Dashboard first (takes 10 seconds, instant approval) — then run \`/up\` to jump to **#1**!`,
-              ].join('\n')
-            )
-            .setFooter({ text: 'Discoorp • Instant Discord Server Discovery' })
-            .setTimestamp();
+          const embed = embeds.upNotListedEmbed(guild);
 
           if (assets.sad) {
             files.push(new AttachmentBuilder(assets.sad, { name: 'sad-owl.jpg' }));
@@ -150,7 +137,7 @@ function startBot() {
           await interaction.reply({
             embeds: [embed],
             files,
-            components: linkButtonRow('List Server on Discoorp', dashboardUrl),
+            components: linkButtonRow('List your server', dashboardUrl),
             ephemeral: true,
           });
           return;
@@ -159,24 +146,13 @@ function startBot() {
         const meta = await getLiveGuildMeta(guild, interaction.channel);
         const result = store.bumpServer(guild.id, meta);
 
-        // Case B: Cooldown not finished yet -> Sad Owl Embed + Live Countdown!
+        // Case B: still cooling down -> sad owl + live countdown
         if (!result.ok && result.error === 'COOLDOWN') {
-          const nextUpUnix = Math.floor((Date.now() + result.remainingMs) / 1000);
           const files = [];
-          const embed = new EmbedBuilder()
-            .setColor(AMBER)
-            .setTitle('Too Soon! /up is on Cooldown')
-            .setDescription(
-              [
-                `**${guild.name}** was pushed recently!`,
-                '',
-                `⏳ **Next \`/up\` available:** <t:${nextUpUnix}:R> (<t:${nextUpUnix}:t>)`,
-                '',
-                '*Hang tight — I’ll remind this channel as soon as it’s ready!*',
-              ].join('\n')
-            )
-            .setFooter({ text: 'Discoorp • 2-Hour Cooldown' })
-            .setTimestamp();
+          const embed = embeds.upCooldownEmbed(guild, {
+            remainingMs: result.remainingMs,
+            cooldownMs: store.BUMP_COOLDOWN_MS,
+          });
 
           if (assets.sad) {
             files.push(new AttachmentBuilder(assets.sad, { name: 'sad-owl.jpg' }));
@@ -186,32 +162,19 @@ function startBot() {
           await interaction.reply({
             embeds: [embed],
             files,
-            components: linkButtonRow('View on Discoorp', serverUrl),
+            components: linkButtonRow('View listing', serverUrl),
             ephemeral: true,
           });
           return;
         }
 
-        // Case C: SUCCESS! -> Happy Owl + Scenic Meadow Banner + Live Stats + View Button!
-        const nextUpUnix = Math.floor((Date.now() + store.BUMP_COOLDOWN_MS) / 1000);
+        // Case C: pushed -> happy owl + banner + stats + view button
         const files = [];
-        const embed = new EmbedBuilder()
-          .setColor(MINT)
-          .setAuthor({
-            name: 'DISCOORP • SERVER PUSHED TO #1',
-            iconURL: guild.iconURL({ extension: 'png', size: 128 }) || undefined,
-          })
-          .setTitle(`🚀 ${guild.name} is now at the top!`)
-          .setDescription(
-            `<@${interaction.user.id}> used **\`/up\`** and pushed **${guild.name}** to **#1** on Discoorp!`
-          )
-          .addFields(
-            { name: '🔥 Total Invite Clicks', value: `**${result.server.totalJoins || 0}**`, inline: true },
-            { name: '🚀 Total /ups', value: `**${result.server.bumpCount}**`, inline: true },
-            { name: '⏰ Next /up', value: `<t:${nextUpUnix}:R>`, inline: true }
-          )
-          .setFooter({ text: 'Discoorp • Auto-reminder scheduled in 2 hours' })
-          .setTimestamp();
+        const embed = embeds.upSuccessEmbed(guild, {
+          user: interaction.user,
+          server: result.server,
+          cooldownMs: store.BUMP_COOLDOWN_MS,
+        });
 
         if (assets.happy) {
           files.push(new AttachmentBuilder(assets.happy, { name: 'happy-owl.png' }));
@@ -225,7 +188,7 @@ function startBot() {
         await interaction.reply({
           embeds: [embed],
           files,
-          components: linkButtonRow('View on Discoorp', serverUrl),
+          components: linkButtonRow('View listing', serverUrl),
         });
 
         // Schedule automatic 2-hour /up reminder in this channel
@@ -235,21 +198,16 @@ function startBot() {
         const timer = setTimeout(async () => {
           bumpReminderTimers.delete(guild.id);
           const remFiles = [];
-          const reminderEmbed = new EmbedBuilder()
-            .setColor(MINT)
-            .setTitle('⏰ Ready to /up Again!')
-            .setDescription(
-              `It’s been 2 hours! Run **\`/up\`** now to push **${guild.name}** right back to **#1** on Discoorp!`
-            )
-            .setFooter({ text: 'Discoorp Auto-Reminder' })
-            .setTimestamp();
+          const reminderEmbed = embeds.upReminderEmbed(guild);
 
           if (assets.happy) {
             remFiles.push(new AttachmentBuilder(assets.happy, { name: 'happy-owl.png' }));
             reminderEmbed.setThumbnail('attachment://happy-owl.png');
           }
 
-          await interaction.channel.send({ embeds: [reminderEmbed], files: remFiles }).catch(() => {});
+          await interaction.channel
+            .send({ embeds: [reminderEmbed], files: remFiles, components: linkButtonRow('View listing', serverUrl) })
+            .catch(() => {});
         }, store.BUMP_COOLDOWN_MS);
         bumpReminderTimers.set(guild.id, timer);
         return;
@@ -260,10 +218,7 @@ function startBot() {
         const existing = store.getServer(guild.id);
         if (!existing) {
           const files = [];
-          const embed = new EmbedBuilder()
-            .setColor(CORAL)
-            .setTitle('Server Not Listed Yet')
-            .setDescription('List your server on the Discoorp Dashboard first, then enable your Live Giveaway badge!');
+          const embed = embeds.giveawayNotListedEmbed();
           if (assets.sad) {
             files.push(new AttachmentBuilder(assets.sad, { name: 'sad-owl.jpg' }));
             embed.setThumbnail('attachment://sad-owl.jpg');
@@ -271,7 +226,7 @@ function startBot() {
           await interaction.reply({
             embeds: [embed],
             files,
-            components: linkButtonRow('Open Dashboard', dashboardUrl),
+            components: linkButtonRow('Open dashboard', dashboardUrl),
             ephemeral: true,
           });
           return;
@@ -284,15 +239,7 @@ function startBot() {
         });
 
         const files = [];
-        const embed = new EmbedBuilder()
-          .setColor(MINT)
-          .setTitle(prize ? '🎉 Live Giveaway Badge Enabled!' : 'Giveaway Badge Disabled')
-          .setDescription(
-            prize
-              ? `**${guild.name}** is now featured in Discoorp’s **Live Giveaways** tab with badge: **\`${prize}\`**`
-              : `The Live Giveaway badge has been removed from **${guild.name}**.`
-          )
-          .setTimestamp();
+        const embed = embeds.giveawayEmbed(guild, prize);
 
         if (assets.happy) {
           files.push(new AttachmentBuilder(assets.happy, { name: 'happy-owl.png' }));
@@ -302,7 +249,7 @@ function startBot() {
         await interaction.reply({
           embeds: [embed],
           files,
-          components: linkButtonRow('View on Discoorp', serverUrl),
+          components: linkButtonRow('View listing', serverUrl),
           ephemeral: true,
         });
         return;
@@ -313,10 +260,7 @@ function startBot() {
         const server = store.getServer(guild.id);
         if (!server) {
           const files = [];
-          const embed = new EmbedBuilder()
-            .setColor(CORAL)
-            .setTitle('No Analytics Yet')
-            .setDescription('List this server on Discoorp to start tracking every real Join click!');
+          const embed = embeds.statsNotListedEmbed();
           if (assets.sad) {
             files.push(new AttachmentBuilder(assets.sad, { name: 'sad-owl.jpg' }));
             embed.setThumbnail('attachment://sad-owl.jpg');
@@ -324,33 +268,14 @@ function startBot() {
           await interaction.reply({
             embeds: [embed],
             files,
-            components: linkButtonRow('Open Dashboard', dashboardUrl),
+            components: linkButtonRow('Open dashboard', dashboardUrl),
             ephemeral: true,
           });
           return;
         }
 
-        const todayJoins = (server.dailyJoins && server.dailyJoins[store.todayKey()]) || 0;
         const files = [];
-        const embed = new EmbedBuilder()
-          .setColor(MINT)
-          .setAuthor({
-            name: 'DISCOORP GROWTH ANALYTICS',
-            iconURL: guild.iconURL({ extension: 'png', size: 128 }) || undefined,
-          })
-          .setTitle(`📊 ${server.name}`)
-          .addFields(
-            { name: '🔥 Total Invite Clicks', value: `**${server.totalJoins || 0}**`, inline: true },
-            { name: '📈 Invite Clicks Today', value: `**+${todayJoins}**`, inline: true },
-            { name: '🚀 Total /ups', value: `**${server.bumpCount || 0}**`, inline: true },
-            {
-              name: '⭐ Rating',
-              value: server.reviewCount ? `**${server.rating} / 5** (${server.reviewCount})` : 'No ratings yet',
-              inline: true,
-            }
-          )
-          .setFooter({ text: 'Discoorp • Real-Time Server Analytics' })
-          .setTimestamp();
+        const embed = embeds.statsEmbed(guild, server, { todayKey: store.todayKey() });
 
         if (assets.happy) {
           files.push(new AttachmentBuilder(assets.happy, { name: 'happy-owl.png' }));
@@ -360,7 +285,7 @@ function startBot() {
         await interaction.reply({
           embeds: [embed],
           files,
-          components: linkButtonRow('View on Discoorp', serverUrl),
+          components: linkButtonRow('View listing', serverUrl),
         });
       }
     } catch (err) {
