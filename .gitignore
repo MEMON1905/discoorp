@@ -1,0 +1,21 @@
+node_modules/
+.npm-cache/
+data/
+.env
+.env.*
+!.env.example
+dist/
+
+# Local assistant installations and design exploration output
+.agent/
+.agents/
+.claude/
+.codex/
+.gemini/
+.impeccable/config.local.json
+.impeccable/runtime/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/reference/
+.impeccable/review/
+.impeccable/critique/

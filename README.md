@@ -1,31 +1,80 @@
-# Discoorp — Next-Gen Discord Server Discovery & Growth Platform
+﻿# Discoorp
 
-Top.gg tarzı modern karanlık arayüzlü **Discord Sunucu Keşif Sitesi + `/bump` Botu**.
+Discord sunucularını keşfetme, listeleme ve `/up` botu. Arayüz React + TypeScript,
+Vite ve Tailwind CSS ile geliştirilir. Express, sayfaları sunucuda HTML olarak üretir;
+React tarayıcıda arama penceresi, filtreler, önizleme ve mikro animasyonları etkinleştirir.
 
-## ✨ Disboard'dan Öne Geçiren Özellikler
-- **⚡ Anında Yayın (`/list-server` & Dashboard):** Haftalarca onay bekleme yok!
-- **🎉 Live Giveaways Sekmesi (`/giveaway-badge`):** Aktif Nitro/Boost çekilişi olan sunucular parlayan rozetle özel sekmede öne çıkar.
-- **📊 Canlı Join Tıklama Analitiği (`/stats` & Dashboard):** Sunucuna Discoorp'tan toplam ve bugün kaç kişinin tıkladığını canlı gösterir.
-- **⏰ 2 Saatlik Otomatik Bump Hatırlatıcısı (`/bump`):** Sunucuyu sitede 1. sıraya taşır ve 2 saat sonra aynı kanala otomatik hatırlatma atar.
-- **🔍 Google SEO Etiket Sayfaları (`/tag/j4j`, `/tag/giveaways` vb.):** Her etiket için ayrı paylaşılabilir sayfa.
+## Çalıştırma
 
-## 🚀 Hızlı Başlatma (Kendi Bilgisayarında Test)
+Node.js 22.12 veya üzeri gerekir.
 
-1. `discoorp` klasöründe `.env.example` dosyasını kopyalayıp adını `.env` yap:
-   - Sadece siteyi görmek için hiçbir token girmeden bile çalışır!
-   - Botu ve Discord ile Giriş'i aktif etmek için [Discord Developer Portal](https://discord.com/developers/applications)'dan yeni bir **Discoorp** uygulaması açıp `DISCORD_TOKEN`, `CLIENT_ID`, `CLIENT_SECRET` bilgilerini `.env` içine yapıştır.
-   - Developer Portal → **OAuth2 → Redirects** kısmına şunu ekle:
-     - Yerel test için: `http://localhost:3000/auth/callback`
-     - Canlı `.com` domain için: `https://discoorp.com/auth/callback`
-2. Terminalde çalıştır:
-   ```bash
-   npm install
-   npm start
-   ```
-3. Tarayıcıdan **`http://localhost:3000`** adresini aç — **Discoorp** anında karşında!
+```bash
+npm install
+npm run web
+```
 
-## 🌐 `.com` Domain ile Canlıya Alma (Ücretsiz / Ucuz)
-1. Kodu GitHub'a yükle ve **Render.com** (Web Service) veya **Railway**'e bağla.
-2. Environment Variables kısmına `.env` değişkenlerini gir (`SITE_URL=https://discoorp.com`).
-3. Render/Railway → **Custom Domain** kısmından satın aldığın `discoorp.com` domainini bağla (otomatik ücretsiz SSL/HTTPS verir!).
-4. Discord Developer Portal → OAuth2 Redirect URI kısmına `https://discoorp.com/auth/callback` ekle — **Discoorp.com** dünya çapında yayında!
+Site `http://localhost:3000` adresinde açılır. `npm run web` ve `npm start`
+önce arayüzün tarayıcı ve sunucu paketlerini derler.
+
+- `npm start`: web ve Discord botunu birlikte çalıştırır.
+- `npm run web`: yalnızca web sitesini çalıştırır.
+- `npm run bot`: botu ayrı çalıştırır; web panelinin bot bağlantısını paylaşmaz.
+- `npm run build`: Vite tarayıcı ve sunucu çıktılarını üretir.
+- `npm run check`: TypeScript kontrolü.
+- `npm test`: tip kontrolü, derleme ve sayfa/form sözleşmesi testleri.
+
+Kaynak kod değişince `npm run build` çalıştırıp web sürecini yeniden başlatın.
+`dist/` otomatik üretilir ve Git'e eklenmez.
+
+## Discord bağlantısı
+
+`.env.example` dosyasını `.env` olarak kopyalayın. Bot ve giriş için `DISCORD_TOKEN`,
+`CLIENT_ID`, `CLIENT_SECRET` ve rastgele bir `SESSION_SECRET` ayarlayın.
+Developer Portal OAuth2 yönlendirmesi yerelde `http://localhost:3000/auth/callback` olmalıdır.
+Canlı ortamda `SITE_URL` ile yönlendirmeyi aynı alan adına göre ayarlayın.
+
+Sunucu ekleme ve düzenleme için web ve botu `npm start` ile aynı süreçte çalıştırın.
+Discord bilgileri olmadan herkese açık sayfalar ve giriş ekranı incelenebilir.
+Giriş ekranı, yapılandırılana kadar Discord girişini kullanılamaz gösterir.
+
+## Proje yapısı
+
+- `frontend/src/pages/`: keşif, profil, yönetim paneli ve sunucu editörü.
+- `frontend/src/components/ui/`: shadcn temelli arayüz bileşenleri.
+- `frontend/src/components/motion/`: ortak gezinme ve seçili durum hareketleri.
+- `frontend/src/styles.css`: renkler, tipografi, yerleşimler ve azaltılmış hareket desteği.
+- `src/web/server.js`: HTTP rotaları, Discord OAuth ve yetki kontrolleri.
+- `src/web/app-shell.js`: sunucuda React HTML üretimi ve güvenli başlangıç verisi.
+- `src/bot/bot.js`: `/up`, `/giveaway-badge`, `/stats`.
+- `src/db/store.js`: `data/discoorp.json` dosyasında kalıcı veri.
+- `src/assets.js`: web ve botun paylaştığı marka görselleri.
+
+Ana sayfa, `/tag/:tag`, `/server/:id`, `/dashboard` ve yayın sonucu sayfası React ile
+sunucuda oluşturulur. Mevcut POST form adresleri ve `/join/:id` tıklama ölçümü korunur.
+Sayaçlar davet tıklamasını ölçer; Discord'a gerçekten katılımı doğrulamaz.
+Çekiliş rozeti yöneticinin beyanıdır, otomatik çekiliş sistemi değildir.
+
+## Arayüz bileşenleri
+
+```bash
+npx shadcn@latest add button input badge select dialog textarea separator label @magicui/bento-grid @magicui/animated-grid-pattern
+```
+
+Motion Primitives'in AnimatedBackground yapısından esinlenen ActiveSurface,
+mevcut bağlantı davranışlarını koruyarak ortak layoutId animasyonu kullanır.
+Tasarımda Impeccable'ın tipografi, içerik hiyerarşisi, kontrast ve hareket ilkeleri referans alınır.
+Üçüncü taraf bileşenlerin kaynakları `THIRD_PARTY_NOTICES.md` dosyasındadır.
+
+Giriş gerektiren ekranları gerçek Discord oturumu oluşturmadan incelemek için,
+derlemeden sonra `node scripts/preview-fixtures.cjs` çalıştırılabilir.
+Bu ayrı önizleme yalnızca `127.0.0.1:3001` üzerinde dinler, örnek veri kullanır ve
+tüm POST işlemlerini reddeder. Ana uygulamada test oturumu veya yetki atlama yolu açmaz.
+
+## Mevcut sınırlar
+
+İlk açılışta logolu altı örnek sunucu oluşturulur. Mevcut bir veri dosyasına yeni
+örnekleri eklemek için `node scripts/seed-samples.cjs` çalıştırılabilir; komut mevcut
+ilanları değiştirmez. Örnek kartlar açıkça etiketlenir, davet ve değerlendirme işlemleri
+kapalıdır ve canlı platform istatistiklerine dahil edilmez. JSON depolama,
+oturum süreleri, OAuth güvenlik iyileştirmeleri ve bot hatırlatmalarının yeniden
+başlatmalarda korunması ayrı backend çalışmalarıdır; arayüz yenilemesi bunları değiştirmez.

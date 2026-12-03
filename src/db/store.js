@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { createSampleServers } = require('./sample-servers');
 
 const DATA_DIR = path.join(__dirname, '..', '..', 'data');
 const DB_PATH = path.join(DATA_DIR, 'discoorp.json');
@@ -11,15 +12,19 @@ function todayKey() {
   return new Date().toISOString().slice(0, 10); // YYYY-MM-DD
 }
 
+function isSampleServer(server) {
+  return server.id.startsWith('demo-');
+}
+
 function getDefaultData() {
   const now = Date.now();
   return {
     servers: {
-      // Seeded with your flagship server so the site looks alive on minute 1
+      // Illustrative preview only; excluded from live platform statistics.
       'demo-j4jdm': {
         id: 'demo-j4jdm',
         name: 'Discoorp J4J • 14x Boost & Nitro',
-        iconUrl: null,
+        iconUrl: '/logo.png',
         bannerColor: '#5865f2',
         description:
           'Fast Global Join for Join (J4J), 14x Server Boost & Nitro Giveaways, 24/7 Auto Anti-Scam Protection, Color Roles & Level Rewards!',
@@ -51,6 +56,7 @@ function getDefaultData() {
         dailyJoins: { [todayKey()]: 12 },
         createdAt: now,
       },
+      ...createSampleServers(now),
     },
     sessions: {},
   };
@@ -87,7 +93,7 @@ function listServers({ search = '', tag = '', category = '', language = '', sort
   let items = Object.values(db.servers);
 
   if (giveawaysOnly) {
-    items = items.filter((s) => Boolean(s.hasLiveGiveaway));
+    items = items.filter((s) => Boolean(s.hasLiveGiveaway) && !isSampleServer(s));
   }
 
   if (language && language !== 'all') {
@@ -259,7 +265,7 @@ function getPopularTags(limit = 10) {
 
 function getPlatformStats() {
   const db = loadDb();
-  const all = Object.values(db.servers);
+  const all = Object.values(db.servers).filter((server) => !isSampleServer(server));
   return {
     totalServers: all.length,
     totalMembers: all.reduce((sum, s) => sum + (s.memberCount || 0), 0),

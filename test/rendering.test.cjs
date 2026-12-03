@@ -1,0 +1,86 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { renderApp } = require('../src/web/app-shell');
+const { fixture, server } = require('../scripts/ui-fixtures.cjs');
+
+test('every authenticated screen renders without Discord or database access', () => {
+  for (const name of ['editor', 'managed', 'picker', 'connect', 'review', 'published']) {
+    const html = renderApp(fixture(name));
+    assert.match(html, /id="root"/);
+    assert.match(html, /id="app-data"/);
+    assert.match(html, /<h1/);
+  }
+});
+
+test('editor and review preserve backend form contracts', () => {
+  const editor = renderApp(fixture('editor'));
+  assert.match(editor, /action="\/dashboard\/save"/);
+  for (const name of ['id', 'tags', 'description', 'inviteUrl', 'giveawayText', 'language', 'category']) {
+    assert(editor.includes(`name="${name}"`), `Missing field: ${name}`);
+  }
+  const review = renderApp(fixture('review'));
+  assert.match(review, /name="rating"/);
+  assert.match(review, /name="comment"/);
+  assert(review.includes(`/server/${server.id}/review`));
+});
+
+test('HTML and bootstrap data cannot break out of their containers', () => {
+  const page = fixture('review');
+  page.view.props.server = { ...server, name: '</script><script>alert(1)</script>' };
+  page.user = { ...page.user, guilds: [{ id: 'private-guild' }], access_token: 'private-access-token' };
+  const html = renderApp(page);
+  assert(!html.includes('<script>alert(1)</script>'));
+  assert(html.includes('\\u003c/script>'));
+  assert(!html.includes('private-guild'));
+  assert(!html.includes('private-access-token'));
+});
+
+function discoveryPage(overrides = {}) {
+  return {
+    title: 'Directory regression checks',
+    view: { page: 'home', props: {
+      servers: [server], popularTags: [],
+      stats: { totalServers: 1, totalMembers: 120, totalJoins: 0, liveGiveaways: 0 },
+      query: 'late night', activeTag: 'gaming', language: 'English', category: 'Community',
+      sort: 'rated', giveawaysOnly: true, ...overrides,
+    } },
+  };
+}
+
+test('search and tag navigation retain the complete browse state', () => {
+  const html = renderApp(discoveryPage());
+  assert.match(html, /action="\/tag\/gaming#directory"/);
+  assert.match(html, /name="sort" value="rated"/);
+  const musicLinks = [...html.matchAll(/href="([^\"]*\/tag\/music[^\"]*)"/g)];
+  assert(musicLinks.length > 0);
+  for (const [, href] of musicLinks) {
+    const url = new URL(href.replaceAll('&amp;', '&'), 'http://localhost');
+    assert.equal(url.searchParams.get('q'), 'late night');
+    assert.equal(url.searchParams.get('sort'), 'rated');
+    assert.equal(url.searchParams.get('lang'), 'English');
+    assert.equal(url.searchParams.get('category'), 'Community');
+    assert.equal(url.searchParams.get('giveaways'), '1');
+    assert.equal(url.hash, '#directory');
+  }
+});
+
+test('sample communities are identified before their claims and cannot invite or review', () => {
+  const sample = { ...server, id: 'demo-regression', hasLiveGiveaway: true, giveawayText: 'Example prize' };
+  const home = renderApp(discoveryPage({ servers: [sample] }));
+  assert(home.indexOf('Sample community') < home.indexOf('Sample giveaway:'));
+  assert.match(home, /Preview listing/);
+  assert(!home.includes('href="/join/demo-regression"'));
+  const page = fixture('review');
+  page.view.props.server = sample;
+  const profile = renderApp(page);
+  assert.match(profile, /Joining and reviewing are unavailable/);
+  assert(!profile.includes('href="/join/demo-regression"'));
+  assert(!profile.includes('name="rating"'));
+});
+
+test('standalone previews use an H2 after the page H1', () => {
+  for (const name of ['editor', 'published']) {
+    const html = renderApp(fixture(name));
+    assert.match(html, /<h2[^>]*>(?:<a[^>]*>)?The After Hours Club/);
+  }
+});

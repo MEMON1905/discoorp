@@ -1,0 +1,102 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Plus, Settings2, ExternalLink, Trash2, Check, X, Link2, FileText, Bot, Users, MousePointer2, Zap } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ServerAvatar, ServerCard } from '@/components/server-card';
+import { categories, languages, bannedTags, normalizeTag, number, type DashboardData, type Guild, type User } from '@/types';
+
+export function DashboardPage({ data, user, now }: { data: DashboardData; user: User | null; now: number }) {
+  const [deleting, setDeleting] = useState<Guild | null>(null);
+  if (!user) return <div className="inner-page onboarding-page"><a className="back-link" href="/">Back to the directory</a><div className="onboarding-layout"><section className="onboarding-copy"><h1>Your community<br />belongs here.</h1><p>Somewhere out there, someone is looking for a server just like yours. Let’s help them find it.</p><div className="login-action">{data.oauthConfigured ? <Button size="lg" asChild><a href="/auth/login">Continue with Discord</a></Button> : <><Button size="lg" disabled>Continue with Discord</Button><p role="status" className="meta-text">Discord sign-in isn’t available yet. Please check back soon.</p></>}<span>We only show servers you have permission to manage.</span></div></section><aside className="onboarding-card"><div className="onboarding-card-content"><img src="/logo.png" alt="Discoorp owl" width="84" height="84" /><h2>A few easy steps.<br />A few new faces.</h2><ol><li><Link2 size={20} /><div><strong>Connect your Discord</strong><p>Pick a server you own or manage.</p></div></li><li><Bot size={20} /><div><strong>Invite the Discoorp bot</strong><p>Keep your listing connected to your server.</p></div></li><li><FileText size={20} /><div><strong>Tell your story</strong><p>Add a description and a few interests. You’re live.</p></div></li></ol></div></aside></div></div>;
+  if (data.selectedGuild) return <ServerEditor guild={data.selectedGuild} ownerId={user.id} now={now} message={data.message} />;
+  const adding = data.viewMode === 'add';
+  const guilds = data.guilds.filter(g => adding ? !g.listed : Boolean(g.listed));
+  const listed = data.guilds.filter(g => g.listed);
+  return <div className="inner-page dashboard-page"><div className="section-title-row"><div><h1>{adding ? 'Make yourself at home.' : 'Your communities.'}</h1><p className="muted-text">{adding ? 'Choose a Discord server to introduce to the directory.' : `Good to see you, ${user.username}. Here’s what’s happening.`}</p></div><Button variant={adding ? 'outline' : 'default'} asChild><a href={adding ? '/dashboard' : '/dashboard?view=add'}>{adding ? 'Back to my servers' : <><Plus size={16} /> Add a server</>}</a></Button></div>
+    {data.message && <div className="notice" role="status">{data.message}</div>}
+    {!adding && <div className="dashboard-metrics"><div><Users size={19} /><p>Listed communities</p><strong>{listed.length}</strong></div><div><MousePointer2 size={19} /><p>Invite clicks</p><strong>{number(listed.reduce((sum, g) => sum + (g.listed?.totalJoins || 0), 0))}</strong></div><div><Zap size={19} /><p>Total pushes</p><strong>{number(listed.reduce((sum, g) => sum + (g.listed?.bumpCount || 0), 0))}</strong></div></div>}
+    {guilds.length ? <div className="managed-grid">{guilds.map(g => <article className="managed-card" key={g.id}><div className="managed-identity"><ServerAvatar server={g} /><div><h2>{g.name}</h2><span className="meta-text">{g.listed ? `${number(g.listed.totalJoins)} invite clicks` : g.botInGuild ? 'Bot connected · ready to list' : 'Connect the bot to get started'}</span></div></div><div className="managed-actions"><Button asChild><a href={`/dashboard?guild=${encodeURIComponent(g.id)}`}><Settings2 size={15} />{adding ? 'Set up listing' : 'Edit listing'}</a></Button>{g.listed && <><Button asChild variant="outline"><a href={`/server/${encodeURIComponent(g.id)}`}><ExternalLink size={15} />View</a></Button><Button aria-label={`Remove ${g.name}`} variant="ghost" size="icon" onClick={() => setDeleting(g)}><Trash2 size={16} /></Button></>}</div></article>)}</div> : <div className="empty-state"><Users size={38} strokeWidth={1} /><h2>{adding ? 'You’re all caught up.' : 'Your first community starts here.'}</h2><p>{adding ? 'Every available server is already listed. Make sure you have Manage Server permission for any others.' : 'Choose one of your Discord servers and tell the directory a little about it.'}</p>{!adding && <Button asChild><a href="/dashboard?view=add">Add your first server</a></Button>}</div>}
+    <Dialog open={Boolean(deleting)} onOpenChange={open => { if (!open) setDeleting(null); }}><DialogContent><DialogHeader><DialogTitle>Remove this listing?</DialogTitle><DialogDescription>{deleting?.name} will be removed from Discoorp. This also removes its reviews and statistics. Your Discord server will stay where it is.</DialogDescription></DialogHeader><DialogFooter><Button variant="outline" onClick={() => setDeleting(null)}>Keep listing</Button><form action="/dashboard/delete" method="POST"><input type="hidden" name="id" value={deleting?.id || ''} /><Button type="submit" variant="destructive">Remove listing</Button></form></DialogFooter></DialogContent></Dialog>
+  </div>;
+}
+
+function ServerEditor({ guild, ownerId, now, message }: { guild: Guild; ownerId: string; now: number; message: string }) {
+  const existing = guild.listed;
+  const [description, setDescription] = useState(existing?.description || '');
+  const [language, setLanguage] = useState(existing?.language || 'English');
+  const [category, setCategory] = useState(existing?.category || 'Community');
+  const [giveaway, setGiveaway] = useState(existing?.giveawayText || '');
+  const [tags, setTags] = useState<string[]>(existing?.tags || []);
+  const [tagInput, setTagInput] = useState('');
+  const [error, setError] = useState('');
+  const [inviteUrl, setInviteUrl] = useState(existing?.inviteUrl || '');
+  const [draftReady, setDraftReady] = useState(false);
+  const [draftStored, setDraftStored] = useState(false);
+  const [draftRecovered, setDraftRecovered] = useState(false);
+  const draftKey = `discoorp-listing-draft:${ownerId}:${guild.id}`;
+  const baseline = JSON.stringify([existing?.description || '', existing?.language || 'English', existing?.category || 'Community', existing?.giveawayText || '', existing?.inviteUrl || '', existing?.tags || []]);
+  const submitting = useRef(false);
+  const dirty = description !== (existing?.description || '') || language !== (existing?.language || 'English') || category !== (existing?.category || 'Community') || giveaway !== (existing?.giveawayText || '') || inviteUrl !== (existing?.inviteUrl || '') || JSON.stringify(tags) !== JSON.stringify(existing?.tags || []) || Boolean(tagInput);
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(draftKey);
+      if (saved) {
+        const draft = JSON.parse(saved);
+        if (draft.baseline === baseline && typeof draft.description === 'string' && draft.description.length <= 1200 && languages.includes(draft.language) && categories.includes(draft.category) && typeof draft.giveaway === 'string' && draft.giveaway.length <= 40 && typeof draft.inviteUrl === 'string' && draft.inviteUrl.length <= 2000 && Array.isArray(draft.tags) && draft.tags.length <= 5 && draft.tags.every((tag: unknown) => typeof tag === 'string' && tag.length <= 20) && typeof draft.tagInput === 'string') {
+          setDescription(draft.description); setLanguage(draft.language); setCategory(draft.category);
+          setGiveaway(draft.giveaway); setInviteUrl(draft.inviteUrl); setTags(draft.tags); setTagInput(draft.tagInput);
+          setDraftRecovered(true);
+        }
+      }
+    } catch { /* Keep editing available when tab storage is unavailable. */ }
+    setDraftReady(true);
+  }, [draftKey, baseline]);
+  useEffect(() => {
+    if (!draftReady) return;
+    try {
+      if (dirty) sessionStorage.setItem(draftKey, JSON.stringify({ baseline, description, language, category, giveaway, inviteUrl, tags, tagInput }));
+      else sessionStorage.removeItem(draftKey);
+      setDraftStored(dirty);
+    } catch { setDraftStored(false); }
+  }, [draftReady, dirty, draftKey, baseline, description, language, category, giveaway, inviteUrl, tags, tagInput]);
+  useEffect(() => {
+    if (!dirty) return;
+    function warnBeforeLeaving(event: BeforeUnloadEvent) {
+      if (submitting.current) return;
+      event.preventDefault();
+      event.returnValue = '';
+    }
+    window.addEventListener('beforeunload', warnBeforeLeaving);
+    return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
+  }, [dirty]);
+  function pendingTags() {
+    const values = tagInput.split(',').map(normalizeTag).filter(Boolean);
+    if (values.some(t => t.length < 2 || t.length > 20 || bannedTags.has(t))) { setError('Use 2–20 letters or numbers. Choose a different tag if it’s not allowed.'); return null; }
+    const next = [...new Set([...tags, ...values])];
+    if (next.length > 5) { setError('You can add up to 5 interests. Remove one to make room.'); return null; }
+    setError(''); return next;
+  }
+  function commitTags() { const next = pendingTags(); if (next) { setTags(next); setTagInput(''); } }
+  function submit(event: FormEvent<HTMLFormElement>) {
+    const next = pendingTags();
+    if (!next || !next.length) { event.preventDefault(); if (next) setError('Add at least one interest so people can find your server.'); return; }
+    (event.currentTarget.elements.namedItem('tags') as HTMLInputElement).value = next.join(',');
+    submitting.current = true;
+  }
+  const preview = { ...existing, id: guild.id, name: guild.name, iconUrl: guild.iconUrl, description, tags, language, category, memberCount: guild.liveMembers || existing?.memberCount, hasLiveGiveaway: Boolean(giveaway), giveawayText: giveaway };
+  if (!guild.botInGuild) return <div className="inner-page"><a className="back-link" href="/dashboard">Back to my servers</a><section className="bot-required"><img src="/sad-logo.jpg" alt="Discoorp owl waiting for an invitation" width="130" height="130" /><h1>Let’s connect {guild.name}.</h1><p>Invite the Discoorp bot to sync your server’s name, icon and member count, and use <code>/up</code> to keep your listing fresh.</p>{message && <div className="notice" role="status">{message}</div>}<div><Button size="lg" asChild><a href={guild.addBotUrl} target="_blank" rel="noopener">Add Discoorp to Discord</a></Button><Button size="lg" asChild variant="outline"><a href={`/dashboard?guild=${encodeURIComponent(guild.id)}`}>I’ve added the bot</a></Button></div></section></div>;
+  return <div className="inner-page editor-page"><a className="back-link" href="/dashboard">Back to my servers</a><div className="section-title-row"><div><h1>{existing ? 'Make it your own.' : 'Introduce your community.'}</h1><p className="muted-text">{guild.name} <span className="connected-label"><Check size={13} />Bot connected</span></p></div></div>{message && <div className="notice" role="status">{message}</div>}
+    <div className="editor-layout"><form action="/dashboard/save" method="POST" onSubmit={submit} className="editor-form"><input type="hidden" name="id" value={guild.id} /><div className="two-fields"><div className="field"><Label htmlFor="server-language">Language</Label><Select name="language" value={language} onValueChange={setLanguage}><SelectTrigger id="server-language"><SelectValue /></SelectTrigger><SelectContent>{languages.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div><div className="field"><Label htmlFor="server-category">Category</Label><Select name="category" value={category} onValueChange={setCategory}><SelectTrigger id="server-category"><SelectValue /></SelectTrigger><SelectContent>{categories.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}</SelectContent></Select></div></div>
+      <div className="field"><Label htmlFor="server-tags">A few shared interests</Label><p className="field-help">Up to 5 tags. Press Enter or comma to add one.</p><input type="hidden" name="tags" defaultValue={tags.join(',')} /><div className="tag-editor">{tags.map(tag => <span key={tag}>#{tag}<button type="button" aria-label={`Remove tag ${tag}`} onClick={() => setTags(tags.filter(t => t !== tag))}><X size={12} /></button></span>)}<input id="server-tags" value={tagInput} aria-describedby={error ? 'tag-error' : undefined} aria-invalid={Boolean(error)} onChange={e => setTagInput(e.target.value)} onBlur={commitTags} placeholder={tags.length ? 'Add another…' : 'gaming, music, chill…'} onKeyDown={e => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); commitTags(); } }} /></div>{error && <p id="tag-error" role="alert" className="field-error">{error}</p>}</div>
+      <div className="field"><div className="field-label-row"><Label htmlFor="server-description">Tell people about your server</Label><span>{description.length} / 1200</span></div><Textarea id="server-description" name="description" required maxLength={1200} rows={6} value={description} onChange={e => setDescription(e.target.value)} placeholder="What brings everyone together? What can a new member expect?" /></div>
+      <div className="field"><Label htmlFor="server-invite">Discord invite link <span className="optional">(optional)</span></Label><Input id="server-invite" name="inviteUrl" type="url" value={inviteUrl} onChange={event => setInviteUrl(event.target.value)} placeholder="https://discord.gg/your-community" /><p className="field-help">Leave this blank and the bot will try to create a permanent invite.</p></div>
+      <div className="field"><Label htmlFor="server-giveaway">Giveaway badge <span className="optional">(optional)</span></Label><Input id="server-giveaway" name="giveawayText" maxLength={40} value={giveaway} onChange={e => setGiveaway(e.target.value)} placeholder="What’s up for grabs?" /><p className="field-help">Clear this field to remove the badge when the giveaway ends.</p></div><Button type="submit" size="lg">{existing ? 'Save your changes' : 'Publish your community'}</Button>
+      {dirty && <p className="field-help" role="status">{draftStored ? draftRecovered ? 'Recovered your unsaved changes. Save them to update your listing.' : 'Draft kept in this tab. Save to update your listing.' : 'You have unsaved changes. Save them before leaving.'}</p>}
+    </form><aside className="editor-preview"><p className="preview-heading">Live listing preview</p><ServerCard server={preview} now={now} preview headingLevel={2} /><p className="field-help">Your server’s name, icon and member count come from Discord.</p></aside></div>
+  </div>;
+}

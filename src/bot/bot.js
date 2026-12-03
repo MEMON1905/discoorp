@@ -1,6 +1,6 @@
 require('dotenv').config();
 const fs = require('fs');
-const path = require('path');
+const brandAssets = require('../assets');
 const {
   Client,
   GatewayIntentBits,
@@ -21,28 +21,10 @@ const CORAL = 0xff5c7c;
 
 const bumpReminderTimers = new Map();
 
-function resolveAsset(publicName, fallbackLocalPath) {
-  const pub = path.join(__dirname, '..', '..', 'public', publicName);
-  if (fs.existsSync(pub)) return pub;
-  if (fs.existsSync(fallbackLocalPath)) return fallbackLocalPath;
-  return null;
-}
-
 function getAssets() {
-  return {
-    happy: resolveAsset(
-      'logo.jpg',
-      'C:\\Users\\USER\\.gemini\\antigravity\\brain\\50a97396-3a0d-4295-beb6-a55d209beae7\\discoorp_avatar_fullbleed_1795831148410.jpg'
-    ),
-    sad: resolveAsset(
-      'sad-logo.jpg',
-      'C:\\Users\\USER\\.gemini\\antigravity\\brain\\50a97396-3a0d-4295-beb6-a55d209beae7\\discoorp_sad_owl_mascot_v2_1795830556481.jpg'
-    ),
-    banner: resolveAsset(
-      'banner.jpg',
-      'C:\\Users\\USER\\.gemini\\antigravity\\brain\\50a97396-3a0d-4295-beb6-a55d209beae7\\.user_uploaded\\media_1795832066664_c1906417.jpg'
-    ),
-  };
+  return Object.fromEntries(Object.entries(brandAssets).map(([name, asset]) => [
+    name, fs.existsSync(asset.path) ? asset.path : null,
+  ]));
 }
 
 function linkButtonRow(label, url) {
@@ -224,7 +206,7 @@ function startBot() {
             `<@${interaction.user.id}> used **\`/up\`** and pushed **${guild.name}** to **#1** on Discoorp!`
           )
           .addFields(
-            { name: '🔥 Total Joins', value: `**${result.server.totalJoins || 0}**`, inline: true },
+            { name: '🔥 Total Invite Clicks', value: `**${result.server.totalJoins || 0}**`, inline: true },
             { name: '🚀 Total /ups', value: `**${result.server.bumpCount}**`, inline: true },
             { name: '⏰ Next /up', value: `<t:${nextUpUnix}:R>`, inline: true }
           )
@@ -232,12 +214,12 @@ function startBot() {
           .setTimestamp();
 
         if (assets.happy) {
-          files.push(new AttachmentBuilder(assets.happy, { name: 'happy-owl.jpg' }));
-          embed.setThumbnail('attachment://happy-owl.jpg');
+          files.push(new AttachmentBuilder(assets.happy, { name: 'happy-owl.png' }));
+          embed.setThumbnail('attachment://happy-owl.png');
         }
         if (assets.banner) {
-          files.push(new AttachmentBuilder(assets.banner, { name: 'banner.jpg' }));
-          embed.setImage('attachment://banner.jpg');
+          files.push(new AttachmentBuilder(assets.banner, { name: 'banner.png' }));
+          embed.setImage('attachment://banner.png');
         }
 
         await interaction.reply({
@@ -263,8 +245,8 @@ function startBot() {
             .setTimestamp();
 
           if (assets.happy) {
-            remFiles.push(new AttachmentBuilder(assets.happy, { name: 'happy-owl.jpg' }));
-            reminderEmbed.setThumbnail('attachment://happy-owl.jpg');
+            remFiles.push(new AttachmentBuilder(assets.happy, { name: 'happy-owl.png' }));
+            reminderEmbed.setThumbnail('attachment://happy-owl.png');
           }
 
           await interaction.channel.send({ embeds: [reminderEmbed], files: remFiles }).catch(() => {});
@@ -313,8 +295,8 @@ function startBot() {
           .setTimestamp();
 
         if (assets.happy) {
-          files.push(new AttachmentBuilder(assets.happy, { name: 'happy-owl.jpg' }));
-          embed.setThumbnail('attachment://happy-owl.jpg');
+          files.push(new AttachmentBuilder(assets.happy, { name: 'happy-owl.png' }));
+          embed.setThumbnail('attachment://happy-owl.png');
         }
 
         await interaction.reply({
@@ -358,8 +340,8 @@ function startBot() {
           })
           .setTitle(`📊 ${server.name}`)
           .addFields(
-            { name: '🔥 Total Joins', value: `**${server.totalJoins || 0}**`, inline: true },
-            { name: '📈 Joins Today', value: `**+${todayJoins}**`, inline: true },
+            { name: '🔥 Total Invite Clicks', value: `**${server.totalJoins || 0}**`, inline: true },
+            { name: '📈 Invite Clicks Today', value: `**+${todayJoins}**`, inline: true },
             { name: '🚀 Total /ups', value: `**${server.bumpCount || 0}**`, inline: true },
             {
               name: '⭐ Rating',
@@ -371,8 +353,8 @@ function startBot() {
           .setTimestamp();
 
         if (assets.happy) {
-          files.push(new AttachmentBuilder(assets.happy, { name: 'happy-owl.jpg' }));
-          embed.setThumbnail('attachment://happy-owl.jpg');
+          files.push(new AttachmentBuilder(assets.happy, { name: 'happy-owl.png' }));
+          embed.setThumbnail('attachment://happy-owl.png');
         }
 
         await interaction.reply({

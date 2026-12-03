@@ -1,15 +1,11 @@
 require('dotenv').config();
-const fs = require('fs');
+const assets = require('../assets');
 const path = require('path');
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const store = require('../db/store');
+const { renderApp } = require('./app-shell');
 const { getBotClient, getLiveGuildMeta } = require('../bot/bot');
-const { renderLayout } = require('./views/layout');
-const { renderHomePage } = require('./views/home');
-const { renderServerPage } = require('./views/serverPage');
-const { renderDashboardPage } = require('./views/dashboard');
-const { renderPublishedPage } = require('./views/publishedPage');
 
 const BANNED_TAGS = new Set([
   'nsfw', 'porn', 'hentai', 'nude', 'nudes', 'xxx', 'sex', 'gore', 'cp',
@@ -63,47 +59,12 @@ function startWebServer() {
   app.use(express.json());
   app.use(cookieParser(process.env.SESSION_SECRET || 'discoorp-dev-secret'));
 
-  // Serve Discoorp mascot logo (from public/logo.jpg when deployed, or local generated asset)
-  app.get('/logo.jpg', (req, res) => {
-    const publicLogo = path.join(__dirname, '..', '..', 'public', 'logo.jpg');
-    const localAsset =
-      'C:\\Users\\USER\\.gemini\\antigravity\\brain\\50a97396-3a0d-4295-beb6-a55d209beae7\\discoorp_avatar_fullbleed_1795831148410.jpg';
-    if (fs.existsSync(publicLogo)) {
-      return res.sendFile(publicLogo);
-    }
-    if (fs.existsSync(localAsset)) {
-      return res.sendFile(localAsset);
-    }
-    return res.status(404).end();
-  });
+  for (const asset of Object.values(assets)) {
+    app.get(asset.url, (req, res) => res.sendFile(asset.path));
+  }
 
-  // Serve Homepage Scenic Banner (public/banner.jpg when deployed, or local uploaded banner)
-  app.get('/banner.jpg', (req, res) => {
-    const publicBanner = path.join(__dirname, '..', '..', 'public', 'banner.jpg');
-    const localBanner =
-      'C:\\Users\\USER\\.gemini\\antigravity\\brain\\50a97396-3a0d-4295-beb6-a55d209beae7\\.user_uploaded\\media_1795832066664_c1906417.jpg';
-    if (fs.existsSync(publicBanner)) {
-      return res.sendFile(publicBanner);
-    }
-    if (fs.existsSync(localBanner)) {
-      return res.sendFile(localBanner);
-    }
-    return res.status(404).end();
-  });
-
-  // Serve Sad Discoorp mascot (shown when bot hasn't been added to a server yet)
-  app.get('/sad-logo.jpg', (req, res) => {
-    const publicSad = path.join(__dirname, '..', '..', 'public', 'sad-logo.jpg');
-    const localSad =
-      'C:\\Users\\USER\\.gemini\\antigravity\\brain\\50a97396-3a0d-4295-beb6-a55d209beae7\\discoorp_sad_owl_mascot_v2_1795830556481.jpg';
-    if (fs.existsSync(publicSad)) {
-      return res.sendFile(publicSad);
-    }
-    if (fs.existsSync(localSad)) {
-      return res.sendFile(localSad);
-    }
-    return res.status(404).end();
-  });
+  app.use('/sample-logos', express.static(path.join(__dirname, '..', '..', 'public', 'sample-logos')));
+  app.use('/assets', express.static(path.join(__dirname, '..', '..', 'dist', 'client', 'assets'), { maxAge: '1y', immutable: true }));
 
   // Attach logged-in user from session cookie
   app.use((req, res, next) => {
@@ -124,7 +85,7 @@ function startWebServer() {
     const popularTags = store.getPopularTags(30);
     const stats = store.getPlatformStats();
 
-    const body = renderHomePage({
+    const view = { page: 'home', props: {
       servers,
       popularTags,
       stats,
@@ -134,18 +95,16 @@ function startWebServer() {
       language,
       sort,
       giveawaysOnly,
-    });
+    } };
 
     res.send(
-      renderLayout({
+      renderApp({
         title: giveawaysOnly
           ? 'Live Giveaways — DISCOORP'
           : 'DISCOORP — Most Active Discord Servers',
         user: req.user,
         botInviteUrl: getBotInviteUrl(),
-        query,
-        language,
-        body,
+        view,
       })
     );
   });
@@ -157,12 +116,13 @@ function startWebServer() {
     const query = (req.query.q || '').toString().trim();
     const language = (req.query.lang || 'all').toString().trim();
     const category = (req.query.category || 'all').toString().trim();
+    const giveawaysOnly = req.query.giveaways === '1';
 
-    const servers = store.listServers({ search: query, tag: activeTag, category, language, sort });
+    const servers = store.listServers({ search: query, tag: activeTag, category, language, sort, giveawaysOnly });
     const popularTags = store.getPopularTags(30);
     const stats = store.getPlatformStats();
 
-    const body = renderHomePage({
+    const view = { page: 'home', props: {
       servers,
       popularTags,
       stats,
@@ -171,18 +131,16 @@ function startWebServer() {
       category,
       language,
       sort,
-      giveawaysOnly: false,
-    });
+      giveawaysOnly,
+    } };
 
     res.send(
-      renderLayout({
+      renderApp({
         title: `Best #${activeTag} Discord Servers — DISCOORP`,
         description: `Discover and join the most active #${activeTag} Discord servers on Discoorp.`,
         user: req.user,
         botInviteUrl: getBotInviteUrl(),
-        query,
-        language,
-        body,
+        view,
       })
     );
   });
@@ -192,26 +150,23 @@ function startWebServer() {
     const server = store.getServer(req.params.id);
     if (!server) {
       res.status(404).send(
-        renderLayout({
+        renderApp({
           title: 'Server Not Found — DISCOORP',
           user: req.user,
           botInviteUrl: getBotInviteUrl(),
-          body: '<div class="container"><div class="panel" style="text-align:center;"><h2>Server not found</h2><p style="color:var(--muted);margin:10px 0 18px;">This server may not be listed yet.</p><a href="/" class="btn btn-primary">Explore Servers</a></div></div>',
+          view: { page: 'not-found', props: {} },
         })
       );
       return;
     }
 
     res.send(
-      renderLayout({
+      renderApp({
         title: `${server.name} — DISCOORP`,
         description: server.shortDescription || server.description,
         user: req.user,
         botInviteUrl: getBotInviteUrl(),
-        body: renderServerPage(server, {
-          user: req.user,
-          message: (req.query.msg || '').toString(),
-        }),
+        view: { page: 'server', props: { server, message: (req.query.msg || '').toString() } },
       })
     );
   });
@@ -223,6 +178,10 @@ function startWebServer() {
       return;
     }
     const server = store.getServer(req.params.id);
+    if (server?.id.startsWith('demo-')) {
+      res.redirect(`/server/${encodeURIComponent(server.id)}`);
+      return;
+    }
     if (!server) {
       res.redirect('/');
       return;
@@ -242,6 +201,10 @@ function startWebServer() {
 
   // Tracked Join Redirect (Real-Time Join Analytics!)
   app.get('/join/:id', (req, res) => {
+    if (req.params.id.startsWith('demo-')) {
+      res.redirect(`/server/${encodeURIComponent(req.params.id)}`);
+      return;
+    }
     const server = store.recordJoinClick(req.params.id);
     if (!server || !isSafeDiscordInvite(server.inviteUrl)) {
       res.redirect('/');
@@ -255,6 +218,8 @@ function startWebServer() {
     const servers = store.listServers({
       search: (req.query.q || '').toString(),
       tag: (req.query.tag || '').toString(),
+      language: (req.query.lang || 'all').toString(),
+      category: (req.query.category || 'all').toString(),
       sort: (req.query.sort || 'bumped').toString(),
       giveawaysOnly: req.query.giveaways === '1',
     });
@@ -295,18 +260,17 @@ function startWebServer() {
     const viewMode = (req.query.view || 'listed').toString();
 
     res.send(
-      renderLayout({
+      renderApp({
         title: viewMode === 'add' ? 'Add New Server — DISCOORP' : 'My Servers — DISCOORP',
         user: req.user,
         botInviteUrl: getBotInviteUrl(),
-        body: renderDashboardPage({
-          user: req.user,
+        view: { page: 'dashboard', props: {
           oauthConfigured,
           guilds: enrichedGuilds,
           selectedGuild,
           viewMode,
           message: (req.query.msg || '').toString(),
-        }),
+        } },
       })
     );
   });
@@ -420,16 +384,16 @@ function startWebServer() {
     const botInGuild = Boolean(bot && bot.guilds.cache.has(server.id));
 
     res.send(
-      renderLayout({
+      renderApp({
         title: `${server.name} Published! — DISCOORP`,
         user: req.user,
         botInviteUrl: getBotInviteUrl(),
-        body: renderPublishedPage({
+        view: { page: 'published', props: {
           server,
           siteUrl,
           botInGuild,
           addBotUrl: getBotInviteUrl(server.id),
-        }),
+        } },
       })
     );
   });
