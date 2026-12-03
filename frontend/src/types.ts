@@ -28,6 +28,7 @@ export type View =
   | { page: 'dashboard'; props: DashboardData }
   | { page: 'published'; props: { server: Server; siteUrl: string; botInGuild: boolean; addBotUrl: string } }
   | { page: 'leaderboard'; props: { servers: Server[] } }
+  | { page: 'legal'; props: { doc: 'privacy' | 'terms'; siteUrl: string } }
   | { page: 'not-found'; props: Record<string, never> };
 export type AppData = { locale?: 'tr' | 'en'; title: string; description?: string; user: User | null; botInviteUrl: string; now: number; view: View };
 

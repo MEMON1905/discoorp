@@ -126,3 +126,22 @@ test('server page share menu links to the server page, not a blank target', () =
   assert(html.includes('https://wa.me/?text='), 'WhatsApp link present');
   assert(!/href=""|href="#"|href="about:blank"/.test(html.split('share-menu')[1] || ''), 'No empty share links');
 });
+
+test('privacy and terms pages render in both languages and are linked from the footer', () => {
+  for (const doc of ['privacy', 'terms']) {
+    const page = { title: 'Legal', view: { page: 'legal', props: { doc, siteUrl: 'https://example.test' } } };
+    const en = renderApp({ ...page, locale: 'en', siteUrl: 'https://example.test' });
+    const tr = renderApp({ ...page, locale: 'tr', siteUrl: 'https://example.test' });
+    assert.match(en, doc === 'privacy' ? /<h1>Privacy Policy<\/h1>/ : /<h1>Terms of Service<\/h1>/);
+    assert.match(tr, doc === 'privacy' ? /<h1>Gizlilik Politikası<\/h1>/ : /<h1>Kullanım Şartları<\/h1>/);
+    assert(en.includes('example.test'), 'Uses the configured site address');
+    for (const html of [en, tr]) {
+      assert(html.includes('href="/privacy"'));
+      assert(html.includes('href="/terms"'));
+      assert(html.includes('https://discord.gg/nFFWzwCe55'));
+    }
+  }
+  const home = renderApp(fixture('review'));
+  assert(home.includes('href="/privacy"') && home.includes('href="/terms"'));
+  assert(home.includes('https://discord.gg/nFFWzwCe55'), 'Footer links the support server');
+});

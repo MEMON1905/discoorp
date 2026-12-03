@@ -109,7 +109,7 @@ function startWebServer() {
   // Search engines: robots.txt and a sitemap of public pages.
   app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /dashboard\nDisallow: /auth/\nSitemap: ${siteUrl}/sitemap.xml\n`));
   app.get('/sitemap.xml', (req, res) => {
-    const urls = ['/', '/?giveaways=1', '/leaderboard', ...store.listServers({ sort: 'bumped' }).filter(s => !s.id.startsWith('demo-')).map(s => `/server/${encodeURIComponent(s.id)}`)];
+    const urls = ['/', '/?giveaways=1', '/leaderboard', '/privacy', '/terms', ...store.listServers({ sort: 'bumped' }).filter(s => !s.id.startsWith('demo-')).map(s => `/server/${encodeURIComponent(s.id)}`)];
     res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${siteUrl}${u.replace(/&/g, '&amp;')}</loc></url>`).join('')}</urlset>`);
   });
 
@@ -161,6 +161,20 @@ function startWebServer() {
       view: { page: 'leaderboard', props: { servers } },
     }));
   });
+
+  // Privacy Policy and Terms of Service (linked from the footer; needed for bot listings and verification)
+  const legalTitles = { privacy: 'Privacy Policy — DISCOORP', terms: 'Terms of Service — DISCOORP' };
+  for (const doc of ['privacy', 'terms']) {
+    app.get(`/${doc}`, (req, res) => {
+      res.send(renderApp({ locale: res.locals.locale, canonical: res.locals.canonical, siteUrl,
+        title: legalTitles[doc],
+        description: doc === 'privacy' ? 'What Discoorp collects, why, and how to ask for it to be deleted.' : 'The rules for listing servers, bumping, voting and reviewing on Discoorp.',
+        user: req.user,
+        botInviteUrl: getBotInviteUrl(),
+        view: { page: 'legal', props: { doc, siteUrl } },
+      }));
+    });
+  }
 
   // SEO Tag Pages (/tag/j4j, /tag/giveaways, etc.)
   app.get('/tag/:tag', (req, res) => {
