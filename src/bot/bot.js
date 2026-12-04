@@ -80,6 +80,25 @@ const commandDefs = [
     .setDescription('View your server’s real-time Discoorp Join & /up Analytics!'),
 ];
 
+// Discoorp only uses global commands. An application that was used before
+// may still have server-only commands, which would show up twice or run
+// old handlers, so they are removed.
+async function clearLeftoverGuildCommands(client) {
+  let cleared = 0;
+  for (const guild of client.guilds.cache.values()) {
+    try {
+      const existing = await guild.commands.fetch();
+      if (existing.size > 0) {
+        await guild.commands.set([]);
+        cleared += existing.size;
+      }
+    } catch (err) {
+      console.warn(`⚠️ Could not check server commands in ${guild.name} (${guild.id}):`, err.message);
+    }
+  }
+  if (cleared > 0) console.log(`🧹 Removed ${cleared} leftover server-only slash command(s).`);
+}
+
 let botClient = null;
 function getBotClient() {
   return botClient;
@@ -103,12 +122,27 @@ function startBot() {
     console.log(`🤖 Discoorp Bot online as ${client.user.tag} | In ${client.guilds.cache.size} server(s)`);
     client.user.setActivity('/up • Discoorp.com 🚀', { type: ActivityType.Watching });
 
+    // The token decides which application the bot is. CLIENT_ID drives the
+    // "Add bot" links and site login, so both must point at the same app.
+    const appId = client.application?.id;
+    const configuredId = (process.env.CLIENT_ID || '').trim();
+    if (configuredId && appId && configuredId !== appId) {
+      console.warn(
+        `⚠️ CLIENT_ID (${configuredId}) does not match the bot token's application (${appId}). ` +
+          'Invite links and Discord login will point at a different app. Update CLIENT_ID in .env.'
+      );
+    }
+
     try {
+      // set() replaces the whole global list, so commands left over from an
+      // earlier use of this application are removed.
       await client.application.commands.set(commandDefs.map((c) => c.toJSON()));
-      console.log(`🌍 Registered ${commandDefs.length} Discoorp slash commands globally.`);
+      console.log(`🌍 Registered ${commandDefs.length} Discoorp slash commands globally on application ${appId}.`);
     } catch (err) {
       console.error('⚠️ Failed to register Discoorp slash commands:', err);
     }
+
+    await clearLeftoverGuildCommands(client);
   });
 
   client.on('interactionCreate', async (interaction) => {
