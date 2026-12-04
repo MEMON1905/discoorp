@@ -30,11 +30,6 @@ function unix(ms) {
   return Math.floor(ms / 1000);
 }
 
-// Inline code can't contain backticks, so drop them from user text shown there.
-function codeSafe(text) {
-  return String(text || '').replace(/`/g, 'ˋ');
-}
-
 function footer(note) {
   return { text: note ? `Discoorp  ·  ${note}` : 'Discoorp' };
 }
@@ -156,43 +151,6 @@ function upReminderEmbed(guild) {
     .setTimestamp();
 }
 
-// ── /giveaway-badge ───────────────────────────────────────────────────────
-
-function giveawayNotListedEmbed() {
-  return notListedEmbed({
-    title: 'List your server first',
-    body: [
-      'Giveaway badges show on Discoorp listings.',
-      '',
-      '> Add this server from your dashboard, then run `/giveaway-badge` again.',
-    ].join('\n'),
-  });
-}
-
-function giveawayEmbed(guild, prize) {
-  if (!prize) {
-    return new EmbedBuilder()
-      .setColor(THEME.ash)
-      .setAuthor({ name: 'GIVEAWAY BADGE  ·  OFF' })
-      .setTitle('Giveaway badge removed')
-      .setDescription(`**${guild.name}** no longer shows a giveaway on Discoorp.`)
-      .setFooter(footer('Run /giveaway-badge with a prize to turn it back on'))
-      .setTimestamp();
-  }
-
-  return new EmbedBuilder()
-    .setColor(THEME.rose)
-    .setAuthor({ name: 'GIVEAWAY BADGE  ·  LIVE' })
-    .setTitle('Your giveaway is on the board')
-    .setDescription(`**${guild.name}** now appears in the **Giveaways** tab on Discoorp.`)
-    .addFields(
-      { name: 'Prize', value: stat(codeSafe(prize)), inline: true },
-      { name: 'Shown in', value: 'Giveaways tab', inline: true }
-    )
-    .setFooter(footer('Run /giveaway-badge with no prize to turn it off'))
-    .setTimestamp();
-}
-
 // ── /stats ────────────────────────────────────────────────────────────────
 
 function statsNotListedEmbed() {
@@ -248,8 +206,6 @@ module.exports = {
   upCooldownEmbed,
   upSuccessEmbed,
   upReminderEmbed,
-  giveawayNotListedEmbed,
-  giveawayEmbed,
   statsNotListedEmbed,
   statsEmbed,
 };

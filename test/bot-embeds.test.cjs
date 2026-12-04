@@ -15,8 +15,6 @@ test('bot embeds use the site palette', () => {
   assert.deepEqual(success.fields.map((f) => f.value), ['`1,234`', '`7`', '<t:7200:R>']);
 
   assert.equal(embeds.upNotListedEmbed(guild).toJSON().color, 0xff8b7a);
-  assert.equal(embeds.giveawayEmbed(guild, 'Nitro').toJSON().color, 0xffb8c6);
-  assert.equal(embeds.giveawayEmbed(guild, '').toJSON().color, 0x9a9384);
 });
 
 test('/up cooldown shows countdown and progress', () => {
@@ -25,11 +23,6 @@ test('/up cooldown shows countdown and progress', () => {
   assert.match(json.description, /<t:1800:R>/);
   assert.match(json.description, /▰{8}▱{2}/);
   assert.match(json.description, /`75%`/);
-});
-
-test('giveaway prize cannot break out of inline code', () => {
-  const json = embeds.giveawayEmbed(guild, 'a`b').toJSON();
-  assert.equal(json.fields[0].value, '`aˋb`');
 });
 
 test('/stats shows a 7-day sparkline from daily joins', () => {

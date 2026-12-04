@@ -53,7 +53,7 @@ Giriş ekranı, yapılandırılana kadar Discord girişini kullanılamaz göster
 - `frontend/src/styles.css`: renkler, tipografi, yerleşimler ve azaltılmış hareket desteği.
 - `src/web/server.js`: HTTP rotaları, Discord OAuth ve yetki kontrolleri.
 - `src/web/app-shell.js`: sunucuda React HTML üretimi ve güvenli başlangıç verisi.
-- `src/bot/bot.js`: `/up`, `/giveaway-badge`, `/stats`.
+- `src/bot/bot.js`: `/up`, `/stats`.
 - `src/db/store.js`: `data/discoorp.json` dosyasında kalıcı veri.
 - `src/assets.js`: web ve botun paylaştığı marka görselleri.
 
