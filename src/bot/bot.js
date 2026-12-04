@@ -5,7 +5,6 @@ const {
   Client,
   GatewayIntentBits,
   SlashCommandBuilder,
-  PermissionFlagsBits,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
@@ -63,17 +62,6 @@ const commandDefs = [
   new SlashCommandBuilder()
     .setName('up')
     .setDescription('Push this server to #1 on Discoorp! (2-hour cooldown + auto reminder)'),
-
-  new SlashCommandBuilder()
-    .setName('giveaway-badge')
-    .setDescription('Show or hide the glowing Live Giveaway badge on Discoorp.')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addStringOption((opt) =>
-      opt
-        .setName('prize')
-        .setDescription('Giveaway prize text (e.g., "14x Server Boost") — leave empty to turn OFF')
-        .setRequired(false)
-    ),
 
   new SlashCommandBuilder()
     .setName('stats')
@@ -247,49 +235,7 @@ function startBot() {
         return;
       }
 
-      // 2. /giveaway-badge
-      if (interaction.commandName === 'giveaway-badge') {
-        const existing = store.getServer(guild.id);
-        if (!existing) {
-          const files = [];
-          const embed = embeds.giveawayNotListedEmbed();
-          if (assets.sad) {
-            files.push(new AttachmentBuilder(assets.sad, { name: 'sad-owl.jpg' }));
-            embed.setThumbnail('attachment://sad-owl.jpg');
-          }
-          await interaction.reply({
-            embeds: [embed],
-            files,
-            components: linkButtonRow('Open dashboard', dashboardUrl),
-            ephemeral: true,
-          });
-          return;
-        }
-
-        const prize = (interaction.options.getString('prize') || '').trim().slice(0, 40);
-        store.upsertServer(guild.id, {
-          hasLiveGiveaway: Boolean(prize),
-          giveawayText: prize,
-        });
-
-        const files = [];
-        const embed = embeds.giveawayEmbed(guild, prize);
-
-        if (assets.happy) {
-          files.push(new AttachmentBuilder(assets.happy, { name: 'happy-owl.png' }));
-          embed.setThumbnail('attachment://happy-owl.png');
-        }
-
-        await interaction.reply({
-          embeds: [embed],
-          files,
-          components: linkButtonRow('View listing', serverUrl),
-          ephemeral: true,
-        });
-        return;
-      }
-
-      // 3. /stats — Real-Time Discoorp Join Analytics
+      // 2. /stats — Real-Time Discoorp Join Analytics
       if (interaction.commandName === 'stats') {
         const server = store.getServer(guild.id);
         if (!server) {
