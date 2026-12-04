@@ -33,6 +33,14 @@ Kaynak kod değişince `npm run build` çalıştırıp web sürecini yeniden ba�
 Developer Portal OAuth2 yönlendirmesi yerelde `http://localhost:3000/auth/callback` olmalıdır.
 Canlı ortamda `SITE_URL` ile yönlendirmeyi aynı alan adına göre ayarlayın.
 
+Botu başka bir Discord uygulamasına taşırken yalnızca `.env` içindeki `DISCORD_TOKEN`,
+`CLIENT_ID` ve `CLIENT_SECRET` değerlerini değiştirmek yeterlidir; kodda sabit uygulama kimliği yoktur.
+Bot açıldığında slash komutlarını yeni uygulamaya global olarak yeniden kaydeder, eski global
+komutların yerine yazar ve sunuculara özel kalmış eski komutları siler. `CLIENT_ID` tokenın
+uygulamasıyla eşleşmezse konsolda uyarı verir.
+Davet bağlantısı şu izinleri ister: Davet Oluştur, Kanalları Görüntüle, Mesaj Gönder,
+Bağlantı Yerleştir ve Uygulama Komutlarını Kullan.
+
 Sunucu ekleme ve düzenleme için web ve botu `npm start` ile aynı süreçte çalıştırın.
 Discord bilgileri olmadan herkese açık sayfalar ve giriş ekranı incelenebilir.
 Giriş ekranı, yapılandırılana kadar Discord girişini kullanılamaz gösterir.
